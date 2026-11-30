@@ -318,6 +318,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#why-not-cbind-for-the-same-people" id="toc-why-not-cbind-for-the-same-people" class="nav-link" data-scroll-target="#why-not-cbind-for-the-same-people">Why not <code>cbind()</code> for the same people?</a></li>
   <li><a href="#duplicate-keys-multiply-rows" id="toc-duplicate-keys-multiply-rows" class="nav-link" data-scroll-target="#duplicate-keys-multiply-rows">Duplicate keys multiply rows</a></li>
   </ul></li>
+  <li><a href="#check-yourself" id="toc-check-yourself" class="nav-link" data-scroll-target="#check-yourself">Check yourself</a></li>
+  <li><a href="#practice-lab" id="toc-practice-lab" class="nav-link" data-scroll-target="#practice-lab">Practice lab</a></li>
   </ul>
 </nav>
     </div>
@@ -489,10 +491,59 @@ Attaching package: 'dplyr'</code></pre>
 <p>A left join keeps every patient, but a patient who matches <strong>two</strong> lab rows appears <strong>twice</strong>. Count rows before and after every join, and check that the key is unique in the table you join <em>to</em>.</p>
 </section>
 </section>
+<section id="check-yourself" class="level2">
+<h2 class="anchored" data-anchor-id="check-yourself">Check yourself</h2>
+<div class="quiz-q" data-qid="m1" data-type="mcq" data-hash="1rqks8.vtwgh4" data-show="U3RhY2sgdGhlbSB3aXRoIGJpbmRfcm93cyhyb3VuZDEsIHJvdW5kMik=" data-explain="U2FtZSBjb2x1bW5zLCBkaWZmZXJlbnQgcGVvcGxlOiBzdGFjayB0aGUgcm93cyAoYmluZF9y b3dzIG9yIHJiaW5kKS4gSm9pbnMgYW5kIGNiaW5kKCkgYXJlIGZvciB0aGUgc2FtZSBwZW9w bGUgd2l0aCBkaWZmZXJlbnQgY29sdW1ucy4=">
+<p>Two survey rounds have the same columns but different people. How do you put them in one table?</p>
+<ul>
+<li>Join them with left_join() on the id column</li>
+<li>Stack them with bind_rows(round1, round2)</li>
+<li>Paste them side by side with cbind()</li>
+<li>Run inner_join() and keep the matching rows</li>
+</ul>
+</div>
+<div class="quiz-q" data-qid="m2" data-type="mcq" data-hash="1rqy0w.vtwuyg" data-show="QSBwYXRpZW50IGhhcyB0d28gbGFiIHJvd3MsIHNvIGFwcGVhcnMgdHdpY2U=" data-explain="QSBrZXkgdGhhdCByZXBlYXRzIGluIHRoZSB0YWJsZSB5b3Ugam9pbiB0byBtdWx0aXBsaWVz IHJvd3MuIENvdW50IHRoZSBrZXkgd2l0aCBjb3VudChsYWJzLCBpZCkgYmVmb3JlIGpvaW5p bmcsIGFuZCBjb21wYXJlIG5yb3coKSBiZWZvcmUgYW5kIGFmdGVyLg==">
+<p>A left join of 5 patients to a lab table returns 6 rows. What is the most likely reason?</p>
+<ul>
+<li>A patient has two lab rows, so appears twice</li>
+<li>The join added a patient who is not in the left table</li>
+<li>left_join() always adds a row for the missing values</li>
+<li>A patient was copied because the table was not sorted</li>
+</ul>
+</div>
+<div class="quiz-q" data-qid="m3" data-type="mcq" data-hash="1rrb9l.vtx9ft" data-show="SXQgcGFzdGVzIGJ5IHBvc2l0aW9uIGFuZCBuZXZlciBjaGVja3Mgd2hvIGlzIHdobw==" data-explain="SWYgdGhlIHR3byB0YWJsZXMgYXJlIHNvcnRlZCBkaWZmZXJlbnRseSwgY2JpbmQoKSBzaWxl bnRseSBwYWlycyB0aGUgd3JvbmcgcGVvcGxlLiBBIGpvaW4gYnkgYSBrZXkgc3VjaCBhcyBp ZCBtYXRjaGVzIGVhY2ggcGVyc29uIGV4cGxpY2l0bHku">
+<p>Why is cbind() risky for adding columns that belong to the same people?</p>
+<ul>
+<li>It pastes by position and never checks who is who</li>
+<li>It cannot combine two tables with different widths</li>
+<li>It converts every numeric column into text columns</li>
+<li>It removes the rows that have a missing value in them</li>
+</ul>
+</div>
+<div class="quiz-q" data-qid="m4" data-type="mcq" data-hash="1rroic.vtxnx8" data-show="bGVmdF9qb2luKCksIGtlZXBpbmcgdGhlIGZpcnN0IHRhYmxl" data-explain="bGVmdF9qb2luKCkga2VlcHMgYWxsIHJvd3Mgb2YgdGhlIGxlZnQgdGFibGUgYW5kIGZpbGxz IHRoZSBjb2x1bW5zIG9mIHVubWF0Y2hlZCByb3dzIHdpdGggTkE7IGlubmVyX2pvaW4oKSB3 b3VsZCBkcm9wIHRoZW0u">
+<p>Which join keeps every row of the first table, whether or not it has a match?</p>
+<ul>
+<li>inner_join(), keeping only the matches</li>
+<li>right_join(), keeping the second table</li>
+<li>left_join(), keeping the first table</li>
+<li>full_join(), keeping only the new rows</li>
+</ul>
+</div>
+<div class="quiz-q" data-qid="m5" data-type="fill" data-hashes="1xfyfw.awcyfy" data-show="MzIw" data-explain="RWFjaCBvZiB0aGUgMjAgcGF0aWVudHMgd2l0aCB0d28gbGFiIHJvd3MgYXBwZWFycyB0d2lj ZSwgc28gMjAgZXh0cmEgcm93czogMzAwICsgMjAgPSAzMjAuIFRoZSBvdGhlciBwYXRpZW50 cyBhcHBlYXIgb25jZS4=">
+<p>300 patients are left-joined to a lab table in which 20 patients each have exactly two rows and the others have one or none. How many rows does the result have? (a number)</p>
+</div>
+<p><strong>Score:</strong> <span class="quiz-score"></span></p>
+</section>
+<section id="practice-lab" class="level2">
+<h2 class="anchored" data-anchor-id="practice-lab">Practice lab</h2>
+<p><strong>Lab 3 · Join Junction</strong> (about 20 minutes): stack two survey rounds, check the key, join a village table, audit the merge. Download <a href="../basic-labs/labs/lab3_join_junction.R">lab3_join_junction.R</a> and the data (<a href="../data/ncd_round1.csv">round 1</a>, <a href="../data/ncd_round2.csv">round 2</a>, <a href="../data/villages.csv">villages</a>), put them in an RStudio project (<code>data/</code> folder) and replace each <code>___</code>. The Region 1 world <em>Join Junction</em> in the game practises the same skills.</p>
 
 
+</section>
 
 </main> <!-- /main -->
+<link rel="stylesheet" href="../assets/quiz.css">
+<script src="../assets/quiz.js"></script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";

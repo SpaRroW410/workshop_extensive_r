@@ -4,14 +4,28 @@
     "href": "statistical-analysis/statistical_tests.html",
     "title": "Statistical Tests and Analysis",
     "section": "",
-    "text": "This section covers common statistical tests used in medical research, implemented in R.\n\n\n\n# Load necessary libraries\nlibrary(tidyverse)\n\n── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──\n✔ dplyr     1.2.1     ✔ readr     2.2.0\n✔ forcats   1.0.1     ✔ stringr   1.6.0\n✔ ggplot2   4.0.3     ✔ tibble    3.3.1\n✔ lubridate 1.9.5     ✔ tidyr     1.3.2\n✔ purrr     1.2.2     \n── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──\n✖ dplyr::filter() masks stats::filter()\n✖ dplyr::lag()    masks stats::lag()\nℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors\n\nlibrary(gtsummary)\n\n# Example data\ndata &lt;- data.frame(\n  age = rnorm(100, 50, 10),\n  blood_pressure = rnorm(100, 120, 15),\n  treatment = sample(c(\"A\", \"B\"), 100, replace = TRUE)\n)\n\n# Summary statistics\ndata %&gt;% \n  tbl_summary()\n\n\n\n\n\n\n\n\n\n\n\nCharacteristic\nN = 1001\n\n\n\n\nage\n50 (43, 56)\n\n\nblood_pressure\n121 (111, 132)\n\n\ntreatment\n\n\n\n\n    A\n44 (44%)\n\n\n    B\n56 (56%)\n\n\n\n1 Median (Q1, Q3); n (%)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n# Two-sample t-test\nt.test(blood_pressure ~ treatment, data = data)\n\n\n    Welch Two Sample t-test\n\ndata:  blood_pressure by treatment\nt = -1.3721, df = 94.534, p-value = 0.1733\nalternative hypothesis: true difference in means between group A and group B is not equal to 0\n95 percent confidence interval:\n -10.781784   1.969399\nsample estimates:\nmean in group A mean in group B \n       117.6492        122.0554 \n\n\n\n\n\n\n# Create categorical data\ndata$outcome &lt;- sample(c(\"Improved\", \"Not Improved\"), 100, replace = TRUE)\n\n# Chi-square test\nchisq.test(table(data$treatment, data$outcome))\n\n\n    Pearson's Chi-squared test with Yates' continuity correction\n\ndata:  table(data$treatment, data$outcome)\nX-squared = 0.014758, df = 1, p-value = 0.9033\n\n\n\n\n\n\n\n\n\n\n\n\n\nOutcome\nGroups / predictor\nUsual test\n\n\n\n\nContinuous\n2 independent groups\nTwo-sample (Welch) t-test\n\n\nContinuous\nsame people measured twice (before/after)\nPaired t-test\n\n\nContinuous, skewed or small sample\n2 independent groups\nWilcoxon rank-sum (Mann-Whitney)\n\n\nContinuous\n3 or more groups\nOne-way ANOVA (Kruskal-Wallis if skewed)\n\n\nCategorical (yes/no)\ncategorical\nChi-square test (Fisher’s exact if expected counts are small)\n\n\n\n\n\n\n\nt.test(blood_pressure ~ treatment, data = data)\n\n\n    Welch Two Sample t-test\n\ndata:  blood_pressure by treatment\nt = -1.3721, df = 94.534, p-value = 0.1733\nalternative hypothesis: true difference in means between group A and group B is not equal to 0\n95 percent confidence interval:\n -10.781784   1.969399\nsample estimates:\nmean in group A mean in group B \n       117.6492        122.0554 \n\n\n\nR uses Welch’s t-test by default (does not assume equal variances).\nThe confidence interval is for the first group minus the second (A − B), so the sign follows the order of the groups.\nThe sample estimates show each group’s mean.\n\n\n\n\n\n# paired: the same 30 people before and after\nbefore &lt;- rnorm(30, 140, 12)\nafter  &lt;- before - rnorm(30, 5, 6)\nt.test(before, after, paired = TRUE)\n\n\n    Paired t-test\n\ndata:  before and after\nt = 1.4842, df = 29, p-value = 0.1485\nalternative hypothesis: true mean difference is not equal to 0\n95 percent confidence interval:\n -0.8405802  5.2883927\nsample estimates:\nmean difference \n       2.223906 \n\n# non-parametric alternative for two independent groups\nwilcox.test(blood_pressure ~ treatment, data = data)\n\n\n    Wilcoxon rank sum test with continuity correction\n\ndata:  blood_pressure by treatment\nW = 1027, p-value = 0.1556\nalternative hypothesis: true location shift is not equal to 0\n\n\n\n\n\n\nA p-value says how surprising the data would be if there were no true difference.\nIt is not the probability that the null hypothesis is true, and not the probability the result is “due to chance”.\nIt says nothing about the size or importance of the difference: look at the estimate and its confidence interval.\nA large p-value is weak evidence against “no difference”. It is not proof that there is none.\n\n\n\n\n\nRegression modeling now has its own dedicated module — see Regression Analysis for simple/multiple regression, diagnostics, and logistic regression."
+    "text": "This section covers common statistical tests used in medical research, implemented in R.\n\n\n\n# Load necessary libraries\nlibrary(tidyverse)\n\n── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──\n✔ dplyr     1.2.1     ✔ readr     2.2.0\n✔ forcats   1.0.1     ✔ stringr   1.6.0\n✔ ggplot2   4.0.4     ✔ tibble    3.3.1\n✔ lubridate 1.9.5     ✔ tidyr     1.3.2\n✔ purrr     1.2.2     \n── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──\n✖ dplyr::filter() masks stats::filter()\n✖ dplyr::lag()    masks stats::lag()\nℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors\n\nlibrary(gtsummary)\n\n# Example data\ndata &lt;- data.frame(\n  age = rnorm(100, 50, 10),\n  blood_pressure = rnorm(100, 120, 15),\n  treatment = sample(c(\"A\", \"B\"), 100, replace = TRUE)\n)\n\n# Summary statistics\ndata %&gt;% \n  tbl_summary()\n\n\n\n\n\n\n\n\n\n\n\nCharacteristic\nN = 1001\n\n\n\n\nage\n51 (44, 56)\n\n\nblood_pressure\n118 (109, 126)\n\n\ntreatment\n\n\n\n\n    A\n49 (49%)\n\n\n    B\n51 (51%)\n\n\n\n1 Median (Q1, Q3); n (%)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n# Two-sample t-test\nt.test(blood_pressure ~ treatment, data = data)\n\n\n    Welch Two Sample t-test\n\ndata:  blood_pressure by treatment\nt = 0.66901, df = 97.993, p-value = 0.5051\nalternative hypothesis: true difference in means between group A and group B is not equal to 0\n95 percent confidence interval:\n -3.614884  7.291788\nsample estimates:\nmean in group A mean in group B \n       118.9778        117.1394 \n\n\n\n\n\n\n# Create categorical data\ndata$outcome &lt;- sample(c(\"Improved\", \"Not Improved\"), 100, replace = TRUE)\n\n# Chi-square test\nchisq.test(table(data$treatment, data$outcome))\n\n\n    Pearson's Chi-squared test with Yates' continuity correction\n\ndata:  table(data$treatment, data$outcome)\nX-squared = 0.14847, df = 1, p-value = 0.7\n\n\n\n\n\n\n\n\n\n\n\n\n\nOutcome\nGroups / predictor\nUsual test\n\n\n\n\nContinuous\n2 independent groups\nTwo-sample (Welch) t-test\n\n\nContinuous\nsame people measured twice (before/after)\nPaired t-test\n\n\nContinuous, skewed or small sample\n2 independent groups\nWilcoxon rank-sum (Mann-Whitney)\n\n\nContinuous\n3 or more groups\nOne-way ANOVA (Kruskal-Wallis if skewed)\n\n\nCategorical (yes/no)\ncategorical\nChi-square test (Fisher’s exact if expected counts are small)\n\n\n\n\n\n\n\nt.test(blood_pressure ~ treatment, data = data)\n\n\n    Welch Two Sample t-test\n\ndata:  blood_pressure by treatment\nt = 0.66901, df = 97.993, p-value = 0.5051\nalternative hypothesis: true difference in means between group A and group B is not equal to 0\n95 percent confidence interval:\n -3.614884  7.291788\nsample estimates:\nmean in group A mean in group B \n       118.9778        117.1394 \n\n\n\nR uses Welch’s t-test by default (does not assume equal variances).\nThe confidence interval is for the first group minus the second (A − B), so the sign follows the order of the groups.\nThe sample estimates show each group’s mean.\n\n\n\n\n\n# paired: the same 30 people before and after\nbefore &lt;- rnorm(30, 140, 12)\nafter  &lt;- before - rnorm(30, 5, 6)\nt.test(before, after, paired = TRUE)\n\n\n    Paired t-test\n\ndata:  before and after\nt = 3.8754, df = 29, p-value = 0.0005606\nalternative hypothesis: true mean difference is not equal to 0\n95 percent confidence interval:\n 2.145358 6.940294\nsample estimates:\nmean difference \n       4.542826 \n\n# non-parametric alternative for two independent groups\nwilcox.test(blood_pressure ~ treatment, data = data)\n\n\n    Wilcoxon rank sum test with continuity correction\n\ndata:  blood_pressure by treatment\nW = 1341, p-value = 0.5304\nalternative hypothesis: true location shift is not equal to 0\n\n\n\n\n\n\nA p-value says how surprising the data would be if there were no true difference.\nIt is not the probability that the null hypothesis is true, and not the probability the result is “due to chance”.\nIt says nothing about the size or importance of the difference: look at the estimate and its confidence interval.\nA large p-value is weak evidence against “no difference”. It is not proof that there is none.\n\n\n\n\n\nRegression modeling now has its own dedicated module — see Regression Analysis for simple/multiple regression, diagnostics, and logistic regression."
   },
   {
     "objectID": "statistical-analysis/statistical_tests.html#statistical-tests-in-r",
     "href": "statistical-analysis/statistical_tests.html#statistical-tests-in-r",
     "title": "Statistical Tests and Analysis",
     "section": "",
-    "text": "This section covers common statistical tests used in medical research, implemented in R.\n\n\n\n# Load necessary libraries\nlibrary(tidyverse)\n\n── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──\n✔ dplyr     1.2.1     ✔ readr     2.2.0\n✔ forcats   1.0.1     ✔ stringr   1.6.0\n✔ ggplot2   4.0.3     ✔ tibble    3.3.1\n✔ lubridate 1.9.5     ✔ tidyr     1.3.2\n✔ purrr     1.2.2     \n── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──\n✖ dplyr::filter() masks stats::filter()\n✖ dplyr::lag()    masks stats::lag()\nℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors\n\nlibrary(gtsummary)\n\n# Example data\ndata &lt;- data.frame(\n  age = rnorm(100, 50, 10),\n  blood_pressure = rnorm(100, 120, 15),\n  treatment = sample(c(\"A\", \"B\"), 100, replace = TRUE)\n)\n\n# Summary statistics\ndata %&gt;% \n  tbl_summary()\n\n\n\n\n\n\n\n\n\n\n\nCharacteristic\nN = 1001\n\n\n\n\nage\n50 (43, 56)\n\n\nblood_pressure\n121 (111, 132)\n\n\ntreatment\n\n\n\n\n    A\n44 (44%)\n\n\n    B\n56 (56%)\n\n\n\n1 Median (Q1, Q3); n (%)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n# Two-sample t-test\nt.test(blood_pressure ~ treatment, data = data)\n\n\n    Welch Two Sample t-test\n\ndata:  blood_pressure by treatment\nt = -1.3721, df = 94.534, p-value = 0.1733\nalternative hypothesis: true difference in means between group A and group B is not equal to 0\n95 percent confidence interval:\n -10.781784   1.969399\nsample estimates:\nmean in group A mean in group B \n       117.6492        122.0554 \n\n\n\n\n\n\n# Create categorical data\ndata$outcome &lt;- sample(c(\"Improved\", \"Not Improved\"), 100, replace = TRUE)\n\n# Chi-square test\nchisq.test(table(data$treatment, data$outcome))\n\n\n    Pearson's Chi-squared test with Yates' continuity correction\n\ndata:  table(data$treatment, data$outcome)\nX-squared = 0.014758, df = 1, p-value = 0.9033\n\n\n\n\n\n\n\n\n\n\n\n\n\nOutcome\nGroups / predictor\nUsual test\n\n\n\n\nContinuous\n2 independent groups\nTwo-sample (Welch) t-test\n\n\nContinuous\nsame people measured twice (before/after)\nPaired t-test\n\n\nContinuous, skewed or small sample\n2 independent groups\nWilcoxon rank-sum (Mann-Whitney)\n\n\nContinuous\n3 or more groups\nOne-way ANOVA (Kruskal-Wallis if skewed)\n\n\nCategorical (yes/no)\ncategorical\nChi-square test (Fisher’s exact if expected counts are small)\n\n\n\n\n\n\n\nt.test(blood_pressure ~ treatment, data = data)\n\n\n    Welch Two Sample t-test\n\ndata:  blood_pressure by treatment\nt = -1.3721, df = 94.534, p-value = 0.1733\nalternative hypothesis: true difference in means between group A and group B is not equal to 0\n95 percent confidence interval:\n -10.781784   1.969399\nsample estimates:\nmean in group A mean in group B \n       117.6492        122.0554 \n\n\n\nR uses Welch’s t-test by default (does not assume equal variances).\nThe confidence interval is for the first group minus the second (A − B), so the sign follows the order of the groups.\nThe sample estimates show each group’s mean.\n\n\n\n\n\n# paired: the same 30 people before and after\nbefore &lt;- rnorm(30, 140, 12)\nafter  &lt;- before - rnorm(30, 5, 6)\nt.test(before, after, paired = TRUE)\n\n\n    Paired t-test\n\ndata:  before and after\nt = 1.4842, df = 29, p-value = 0.1485\nalternative hypothesis: true mean difference is not equal to 0\n95 percent confidence interval:\n -0.8405802  5.2883927\nsample estimates:\nmean difference \n       2.223906 \n\n# non-parametric alternative for two independent groups\nwilcox.test(blood_pressure ~ treatment, data = data)\n\n\n    Wilcoxon rank sum test with continuity correction\n\ndata:  blood_pressure by treatment\nW = 1027, p-value = 0.1556\nalternative hypothesis: true location shift is not equal to 0\n\n\n\n\n\n\nA p-value says how surprising the data would be if there were no true difference.\nIt is not the probability that the null hypothesis is true, and not the probability the result is “due to chance”.\nIt says nothing about the size or importance of the difference: look at the estimate and its confidence interval.\nA large p-value is weak evidence against “no difference”. It is not proof that there is none.\n\n\n\n\n\nRegression modeling now has its own dedicated module — see Regression Analysis for simple/multiple regression, diagnostics, and logistic regression."
+    "text": "This section covers common statistical tests used in medical research, implemented in R.\n\n\n\n# Load necessary libraries\nlibrary(tidyverse)\n\n── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──\n✔ dplyr     1.2.1     ✔ readr     2.2.0\n✔ forcats   1.0.1     ✔ stringr   1.6.0\n✔ ggplot2   4.0.4     ✔ tibble    3.3.1\n✔ lubridate 1.9.5     ✔ tidyr     1.3.2\n✔ purrr     1.2.2     \n── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──\n✖ dplyr::filter() masks stats::filter()\n✖ dplyr::lag()    masks stats::lag()\nℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors\n\nlibrary(gtsummary)\n\n# Example data\ndata &lt;- data.frame(\n  age = rnorm(100, 50, 10),\n  blood_pressure = rnorm(100, 120, 15),\n  treatment = sample(c(\"A\", \"B\"), 100, replace = TRUE)\n)\n\n# Summary statistics\ndata %&gt;% \n  tbl_summary()\n\n\n\n\n\n\n\n\n\n\n\nCharacteristic\nN = 1001\n\n\n\n\nage\n51 (44, 56)\n\n\nblood_pressure\n118 (109, 126)\n\n\ntreatment\n\n\n\n\n    A\n49 (49%)\n\n\n    B\n51 (51%)\n\n\n\n1 Median (Q1, Q3); n (%)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n# Two-sample t-test\nt.test(blood_pressure ~ treatment, data = data)\n\n\n    Welch Two Sample t-test\n\ndata:  blood_pressure by treatment\nt = 0.66901, df = 97.993, p-value = 0.5051\nalternative hypothesis: true difference in means between group A and group B is not equal to 0\n95 percent confidence interval:\n -3.614884  7.291788\nsample estimates:\nmean in group A mean in group B \n       118.9778        117.1394 \n\n\n\n\n\n\n# Create categorical data\ndata$outcome &lt;- sample(c(\"Improved\", \"Not Improved\"), 100, replace = TRUE)\n\n# Chi-square test\nchisq.test(table(data$treatment, data$outcome))\n\n\n    Pearson's Chi-squared test with Yates' continuity correction\n\ndata:  table(data$treatment, data$outcome)\nX-squared = 0.14847, df = 1, p-value = 0.7\n\n\n\n\n\n\n\n\n\n\n\n\n\nOutcome\nGroups / predictor\nUsual test\n\n\n\n\nContinuous\n2 independent groups\nTwo-sample (Welch) t-test\n\n\nContinuous\nsame people measured twice (before/after)\nPaired t-test\n\n\nContinuous, skewed or small sample\n2 independent groups\nWilcoxon rank-sum (Mann-Whitney)\n\n\nContinuous\n3 or more groups\nOne-way ANOVA (Kruskal-Wallis if skewed)\n\n\nCategorical (yes/no)\ncategorical\nChi-square test (Fisher’s exact if expected counts are small)\n\n\n\n\n\n\n\nt.test(blood_pressure ~ treatment, data = data)\n\n\n    Welch Two Sample t-test\n\ndata:  blood_pressure by treatment\nt = 0.66901, df = 97.993, p-value = 0.5051\nalternative hypothesis: true difference in means between group A and group B is not equal to 0\n95 percent confidence interval:\n -3.614884  7.291788\nsample estimates:\nmean in group A mean in group B \n       118.9778        117.1394 \n\n\n\nR uses Welch’s t-test by default (does not assume equal variances).\nThe confidence interval is for the first group minus the second (A − B), so the sign follows the order of the groups.\nThe sample estimates show each group’s mean.\n\n\n\n\n\n# paired: the same 30 people before and after\nbefore &lt;- rnorm(30, 140, 12)\nafter  &lt;- before - rnorm(30, 5, 6)\nt.test(before, after, paired = TRUE)\n\n\n    Paired t-test\n\ndata:  before and after\nt = 3.8754, df = 29, p-value = 0.0005606\nalternative hypothesis: true mean difference is not equal to 0\n95 percent confidence interval:\n 2.145358 6.940294\nsample estimates:\nmean difference \n       4.542826 \n\n# non-parametric alternative for two independent groups\nwilcox.test(blood_pressure ~ treatment, data = data)\n\n\n    Wilcoxon rank sum test with continuity correction\n\ndata:  blood_pressure by treatment\nW = 1341, p-value = 0.5304\nalternative hypothesis: true location shift is not equal to 0\n\n\n\n\n\n\nA p-value says how surprising the data would be if there were no true difference.\nIt is not the probability that the null hypothesis is true, and not the probability the result is “due to chance”.\nIt says nothing about the size or importance of the difference: look at the estimate and its confidence interval.\nA large p-value is weak evidence against “no difference”. It is not proof that there is none.\n\n\n\n\n\nRegression modeling now has its own dedicated module — see Regression Analysis for simple/multiple regression, diagnostics, and logistic regression."
+  },
+  {
+    "objectID": "statistical-analysis/statistical_tests.html#check-yourself",
+    "href": "statistical-analysis/statistical_tests.html#check-yourself",
+    "title": "Statistical Tests and Analysis",
+    "section": "Check yourself",
+    "text": "Check yourself\n\nIs mean systolic pressure different in women and men? Which test fits the question?\n\nA paired t-test, because there are two groups\nA chi-square test on the two sexes\nA Welch two-sample t-test on the groups\nA correlation between sex and pressure\n\n\n\nt.test(sbp ~ tobacco) gives a 95% CI for the difference of -10.1 to -1.9 (No minus Yes). What does it show?\n\nNon-users have the higher mean, by 2 to 10 mmHg\nTobacco users have the higher mean, by 2 to 10 mmHg\nThe two groups have the same mean pressure overall\nThe test failed because both limits are negative\n\n\n\nA comparison gives p = 0.38. What is the right way to report it?\n\nThere is no evidence of a difference; it does not prove that there is none\nThe groups are the same, because the p-value is large\nThere is a 38% probability that the null hypothesis is true\nThe study failed and the result should not be reported\n\n\n\nThe same 60 patients had their blood pressure measured at baseline and at follow-up. Which test?\n\nAn independent two-sample t-test on the two columns\nA chi-square test on the baseline and follow-up\nA paired t-test, comparing each patient with themselves\nA one-way ANOVA with three or more groups\n\n\n\nIn a 2 x 2 table, one expected count is 3. Instead of chi-square you use ____’s exact test. (one word)\n\nScore:"
+  },
+  {
+    "objectID": "statistical-analysis/statistical_tests.html#practice-lab",
+    "href": "statistical-analysis/statistical_tests.html#practice-lab",
+    "title": "Statistical Tests and Analysis",
+    "section": "Practice lab",
+    "text": "Practice lab\nLab 5 · Which Test? (about 35 minutes): choose the test for four questions, then run and read a t-test, a chi-square test, a paired t-test and a Wilcoxon test. Download lab5_which_test.R and the data (ncd_round1.csv, bp_followup.csv), put the files in the data/ folder of an RStudio project and replace each ___. The Region 1 world Which Test? in the game practises the same skills. The next step is the Statistical Analysis track, which adds assumption checks and interpretation for each test."
   },
   {
     "objectID": "r-foundations/merging_dataset.html",
@@ -61,6 +75,20 @@
     "title": "Merging Datasets",
     "section": "",
     "text": "patients &lt;- data.frame(id = 1:5, name = c(\"Asha\", \"Bina\", \"Chetan\", \"Dev\", \"Esha\"))\nlabs     &lt;- data.frame(id = c(3, 3, 5), hba1c = c(7.1, 6.8, 8.0))   # id 3 was tested twice\nnrow(patients)\n\n[1] 5\n\nnrow(left_join(patients, labs, by = \"id\"))   # 6: patient 3 appears twice\n\n[1] 6\n\ncount(labs, id)                                # check the key before joining\n\n  id n\n1  3 2\n2  5 1\n\n\nA left join keeps every patient, but a patient who matches two lab rows appears twice. Count rows before and after every join, and check that the key is unique in the table you join to."
+  },
+  {
+    "objectID": "r-foundations/merging_dataset.html#check-yourself",
+    "href": "r-foundations/merging_dataset.html#check-yourself",
+    "title": "Merging Datasets",
+    "section": "Check yourself",
+    "text": "Check yourself\n\nTwo survey rounds have the same columns but different people. How do you put them in one table?\n\nJoin them with left_join() on the id column\nStack them with bind_rows(round1, round2)\nPaste them side by side with cbind()\nRun inner_join() and keep the matching rows\n\n\n\nA left join of 5 patients to a lab table returns 6 rows. What is the most likely reason?\n\nA patient has two lab rows, so appears twice\nThe join added a patient who is not in the left table\nleft_join() always adds a row for the missing values\nA patient was copied because the table was not sorted\n\n\n\nWhy is cbind() risky for adding columns that belong to the same people?\n\nIt pastes by position and never checks who is who\nIt cannot combine two tables with different widths\nIt converts every numeric column into text columns\nIt removes the rows that have a missing value in them\n\n\n\nWhich join keeps every row of the first table, whether or not it has a match?\n\ninner_join(), keeping only the matches\nright_join(), keeping the second table\nleft_join(), keeping the first table\nfull_join(), keeping only the new rows\n\n\n\n300 patients are left-joined to a lab table in which 20 patients each have exactly two rows and the others have one or none. How many rows does the result have? (a number)\n\nScore:"
+  },
+  {
+    "objectID": "r-foundations/merging_dataset.html#practice-lab",
+    "href": "r-foundations/merging_dataset.html#practice-lab",
+    "title": "Merging Datasets",
+    "section": "Practice lab",
+    "text": "Practice lab\nLab 3 · Join Junction (about 20 minutes): stack two survey rounds, check the key, join a village table, audit the merge. Download lab3_join_junction.R and the data (round 1, round 2, villages), put them in an RStudio project (data/ folder) and replace each ___. The Region 1 world Join Junction in the game practises the same skills."
   },
   {
     "objectID": "r-foundations/data_wrangling_prac_s.html#how-to-use",
@@ -224,18 +252,249 @@
     "text": "Instructor Key\n\n\nShow the code\n# 1 select\n# 2 filter\n# 4 mutate\n# 5 arrange\n# 6 group_by\n# 7 count\n# 8 c(fbs_0, fbs_3)\n# 9 visit\n#10 left_join\n#11 rename\n#12 relocate\n#13 distinct\n#14 fbs_0\n#15 fbs_3\n#16 ppbs_0\n#17 age\n#18 max\n#20 fbs_0"
   },
   {
-    "objectID": "quarto_repro_w/reproducible_writing.html",
-    "href": "quarto_repro_w/reproducible_writing.html",
-    "title": "Reproducible Writing with Quarto",
+    "objectID": "r-foundations/basic-cheatsheet.html",
+    "href": "r-foundations/basic-cheatsheet.html",
+    "title": "Basic Track Cheat Sheet",
     "section": "",
-    "text": "Quarto enables reproducible research by combining code, text, and output in a single document.\n\n\n\n\n\nThe mean age is NA years.\n\n\n\n\nggplot(gtsummary::trial, aes(x = age)) +\n  geom_histogram(binwidth = 5, fill = \"blue\", alpha = 0.7) +\n  theme_minimal()\n\nWarning: Removed 11 rows containing non-finite outside the scale range\n(`stat_bin()`).\n\n\n\n\n\n\n\n\nFigure 1: Distribution of Age\n\n\n\n\n\n\n\n\n\ndata_1 %&gt;% \n  summarise(\n    Mean_Age = mean(Age),\n    SD_Age = sd(Age),\n    Mean_SBP = mean(SysBP_0m),\n    SD_SBP = sd(SysBP_0m)\n  ) %&gt;% \n  knitr::kable()\n\n\n\nTable 1: Summary Statistics\n\n\n\n\n\n\nMean_Age\nSD_Age\nMean_SBP\nSD_SBP\n\n\n\n\n49.745\n17.71466\n135.08\n13.58256\n\n\n\n\n\n\n\n\n\n\n\nQuarto supports citations using BibTeX or DOI."
+    "text": "Work in an RStudio Project; read data with relative paths (read_csv(\"data/ncd_round1.csv\")), never setwd(\"C:/...\")\nWrite every step in a script, not only the console; never overwrite the raw data file\ninstall.packages(\"pkg\") once; library(pkg) in every session\n\n\n\n\n\n\n\n\n\n\n\n\nIdea\nR\nRemember\n\n\n\n\nVector, position\nx &lt;- c(118, 126, 140); x[2]\nR counts from 1\n\n\nType\nclass(x); as.numeric(\"45\")\ntext in quotes is character, even if it looks like a number\n\n\nFactor\nfactor(x, levels = c(\"Urban\", \"Rural\"))\nlevels sort alphabetically; the first level is the reference in models\n\n\nMissing\nNA; mean(x, na.rm = TRUE); sum(is.na(x))\none NA makes a mean NA: count missing values, drop on purpose, say so\n\n\n\n\n\n\nncd &lt;- read_csv(\"data/ncd_round1.csv\") · dim(ncd) rows and columns · head(ncd) first rows · str(ncd) types · summary(ncd$sbp) · table(ncd$sex) · sum(is.na(ncd$bmi))\n\n\n\n\n\n\n\n\n\n\n\nVerb\nDoes\nExample\n\n\n\n\nfilter()\nkeeps rows\nfilter(age &gt;= 60 & sbp &gt;= 140); & is and, the vertical bar is or\n\n\nselect()\nkeeps columns\nselect(id, age, sbp)\n\n\nmutate()\nadds a column\nmutate(bmi_group = case_when(is.na(bmi) ~ NA_character_, bmi &lt; 25 ~ \"Normal\", TRUE ~ \"High\"))\n\n\ngroup_by() + summarise()\none row per group\ngroup_by(sex) then summarise(n = n(), mean_sbp = mean(sbp))\n\n\narrange()\nsorts\narrange(desc(mean_sbp))\n\n\n\ncase_when() uses the first true line: put the is.na() line first. count(x) is group_by(x) |&gt; summarise(n = n()). The mean of a 0/1 variable is the proportion of 1s.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nSituation\nUse\nCheck\n\n\n\n\nSame columns, different people (two rounds)\nbind_rows(round1, round2)\nnrow() is the sum\n\n\nSame people, different columns\nleft_join(x, y, by = \"id\")\ncount(y, id): is the key unique in y?\n\n\nWho did not match?\nanti_join(x, y, by = \"id\")\nsum(is.na(...)) on a joined column\n\n\n\nA duplicate key in the second table multiplies rows. Never cbind() different people: it pastes by position and mixes them up. Count rows before and after every join.\n\n\n\nggplot(data, aes(x, y, colour)) + geom_...() + labs(title, x, y) + facet_wrap(~ group) + theme_minimal(): data + mappings + marks, one layer per +.\n\n\n\n\n\n\n\n\nShow\nPlot\nGeom\n\n\n\n\nshape of one continuous variable\nhistogram\ngeom_histogram(binwidth = 5)\n\n\ncounts of one category\nbar chart\ngeom_bar()\n\n\ncontinuous by category\nbox plot (middle 50% in the box)\ngeom_boxplot()\n\n\ntwo continuous\nscatter\ngeom_point(alpha = 0.6)\n\n\n\nLabel axes with units; read warnings such as “Removed 6 rows”: those are missing values.\n\n\n\n\n\n\n\n\n\n\n\n\nOutcome\nGroups\nTest\nR\n\n\n\n\nnumber\n2 independent\nWelch t-test (Wilcoxon if skewed)\nt.test(y ~ g); wilcox.test(y ~ g)\n\n\nnumber\nsame people twice\npaired t-test\nt.test(a, b, paired = TRUE)\n\n\nnumber\n3 or more\none-way ANOVA\noneway.test(y ~ g)\n\n\nyes/no\nyes/no\nchi-square (Fisher if an expected count is below 5)\nchisq.test(tab); fisher.test(tab)\n\n\n\n\nt.test subtracts the second group from the first: the sign follows the order of the groups. Report the difference with its 95% CI, then the p-value.\nA p-value says how surprising the data are if there were no difference. It does not give the chance the null is true, the size of the effect, or proof of no difference when large.\nLook at the expected counts before trusting a chi-square p-value: chisq.test(tab)$expected.\n\n\n\n\nStatistical Analysis track: checking assumptions and interpreting each test · Regression track: several factors at once · the game Dungeons & Dataframes practises every step above."
   },
   {
-    "objectID": "quarto_repro_w/reproducible_writing.html#reproducible-research-with-quarto",
-    "href": "quarto_repro_w/reproducible_writing.html#reproducible-research-with-quarto",
-    "title": "Reproducible Writing with Quarto",
+    "objectID": "r-foundations/basic-cheatsheet.html#habits-that-make-every-analysis-work",
+    "href": "r-foundations/basic-cheatsheet.html#habits-that-make-every-analysis-work",
+    "title": "Basic Track Cheat Sheet",
     "section": "",
-    "text": "Quarto enables reproducible research by combining code, text, and output in a single document.\n\n\n\n\n\nThe mean age is NA years.\n\n\n\n\nggplot(gtsummary::trial, aes(x = age)) +\n  geom_histogram(binwidth = 5, fill = \"blue\", alpha = 0.7) +\n  theme_minimal()\n\nWarning: Removed 11 rows containing non-finite outside the scale range\n(`stat_bin()`).\n\n\n\n\n\n\n\n\nFigure 1: Distribution of Age\n\n\n\n\n\n\n\n\n\ndata_1 %&gt;% \n  summarise(\n    Mean_Age = mean(Age),\n    SD_Age = sd(Age),\n    Mean_SBP = mean(SysBP_0m),\n    SD_SBP = sd(SysBP_0m)\n  ) %&gt;% \n  knitr::kable()\n\n\n\nTable 1: Summary Statistics\n\n\n\n\n\n\nMean_Age\nSD_Age\nMean_SBP\nSD_SBP\n\n\n\n\n49.745\n17.71466\n135.08\n13.58256\n\n\n\n\n\n\n\n\n\n\n\nQuarto supports citations using BibTeX or DOI."
+    "text": "Work in an RStudio Project; read data with relative paths (read_csv(\"data/ncd_round1.csv\")), never setwd(\"C:/...\")\nWrite every step in a script, not only the console; never overwrite the raw data file\ninstall.packages(\"pkg\") once; library(pkg) in every session"
+  },
+  {
+    "objectID": "r-foundations/basic-cheatsheet.html#objects-types-factors-missing-values",
+    "href": "r-foundations/basic-cheatsheet.html#objects-types-factors-missing-values",
+    "title": "Basic Track Cheat Sheet",
+    "section": "",
+    "text": "Idea\nR\nRemember\n\n\n\n\nVector, position\nx &lt;- c(118, 126, 140); x[2]\nR counts from 1\n\n\nType\nclass(x); as.numeric(\"45\")\ntext in quotes is character, even if it looks like a number\n\n\nFactor\nfactor(x, levels = c(\"Urban\", \"Rural\"))\nlevels sort alphabetically; the first level is the reference in models\n\n\nMissing\nNA; mean(x, na.rm = TRUE); sum(is.na(x))\none NA makes a mean NA: count missing values, drop on purpose, say so"
+  },
+  {
+    "objectID": "r-foundations/basic-cheatsheet.html#read-and-look-before-you-analyse",
+    "href": "r-foundations/basic-cheatsheet.html#read-and-look-before-you-analyse",
+    "title": "Basic Track Cheat Sheet",
+    "section": "",
+    "text": "ncd &lt;- read_csv(\"data/ncd_round1.csv\") · dim(ncd) rows and columns · head(ncd) first rows · str(ncd) types · summary(ncd$sbp) · table(ncd$sex) · sum(is.na(ncd$bmi))"
+  },
+  {
+    "objectID": "r-foundations/basic-cheatsheet.html#five-verbs-and-the-pipe",
+    "href": "r-foundations/basic-cheatsheet.html#five-verbs-and-the-pipe",
+    "title": "Basic Track Cheat Sheet",
+    "section": "",
+    "text": "Verb\nDoes\nExample\n\n\n\n\nfilter()\nkeeps rows\nfilter(age &gt;= 60 & sbp &gt;= 140); & is and, the vertical bar is or\n\n\nselect()\nkeeps columns\nselect(id, age, sbp)\n\n\nmutate()\nadds a column\nmutate(bmi_group = case_when(is.na(bmi) ~ NA_character_, bmi &lt; 25 ~ \"Normal\", TRUE ~ \"High\"))\n\n\ngroup_by() + summarise()\none row per group\ngroup_by(sex) then summarise(n = n(), mean_sbp = mean(sbp))\n\n\narrange()\nsorts\narrange(desc(mean_sbp))\n\n\n\ncase_when() uses the first true line: put the is.na() line first. count(x) is group_by(x) |&gt; summarise(n = n()). The mean of a 0/1 variable is the proportion of 1s."
+  },
+  {
+    "objectID": "r-foundations/basic-cheatsheet.html#combine-tables",
+    "href": "r-foundations/basic-cheatsheet.html#combine-tables",
+    "title": "Basic Track Cheat Sheet",
+    "section": "",
+    "text": "Situation\nUse\nCheck\n\n\n\n\nSame columns, different people (two rounds)\nbind_rows(round1, round2)\nnrow() is the sum\n\n\nSame people, different columns\nleft_join(x, y, by = \"id\")\ncount(y, id): is the key unique in y?\n\n\nWho did not match?\nanti_join(x, y, by = \"id\")\nsum(is.na(...)) on a joined column\n\n\n\nA duplicate key in the second table multiplies rows. Never cbind() different people: it pastes by position and mixes them up. Count rows before and after every join."
+  },
+  {
+    "objectID": "r-foundations/basic-cheatsheet.html#plot-the-grammar-and-the-choice",
+    "href": "r-foundations/basic-cheatsheet.html#plot-the-grammar-and-the-choice",
+    "title": "Basic Track Cheat Sheet",
+    "section": "",
+    "text": "ggplot(data, aes(x, y, colour)) + geom_...() + labs(title, x, y) + facet_wrap(~ group) + theme_minimal(): data + mappings + marks, one layer per +.\n\n\n\n\n\n\n\n\nShow\nPlot\nGeom\n\n\n\n\nshape of one continuous variable\nhistogram\ngeom_histogram(binwidth = 5)\n\n\ncounts of one category\nbar chart\ngeom_bar()\n\n\ncontinuous by category\nbox plot (middle 50% in the box)\ngeom_boxplot()\n\n\ntwo continuous\nscatter\ngeom_point(alpha = 0.6)\n\n\n\nLabel axes with units; read warnings such as “Removed 6 rows”: those are missing values."
+  },
+  {
+    "objectID": "r-foundations/basic-cheatsheet.html#which-test",
+    "href": "r-foundations/basic-cheatsheet.html#which-test",
+    "title": "Basic Track Cheat Sheet",
+    "section": "",
+    "text": "Outcome\nGroups\nTest\nR\n\n\n\n\nnumber\n2 independent\nWelch t-test (Wilcoxon if skewed)\nt.test(y ~ g); wilcox.test(y ~ g)\n\n\nnumber\nsame people twice\npaired t-test\nt.test(a, b, paired = TRUE)\n\n\nnumber\n3 or more\none-way ANOVA\noneway.test(y ~ g)\n\n\nyes/no\nyes/no\nchi-square (Fisher if an expected count is below 5)\nchisq.test(tab); fisher.test(tab)\n\n\n\n\nt.test subtracts the second group from the first: the sign follows the order of the groups. Report the difference with its 95% CI, then the p-value.\nA p-value says how surprising the data are if there were no difference. It does not give the chance the null is true, the size of the effect, or proof of no difference when large.\nLook at the expected counts before trusting a chi-square p-value: chisq.test(tab)$expected."
+  },
+  {
+    "objectID": "r-foundations/basic-cheatsheet.html#where-next",
+    "href": "r-foundations/basic-cheatsheet.html#where-next",
+    "title": "Basic Track Cheat Sheet",
+    "section": "",
+    "text": "Statistical Analysis track: checking assumptions and interpreting each test · Regression track: several factors at once · the game Dungeons & Dataframes practises every step above."
+  },
+  {
+    "objectID": "plot-gallery/basic.html",
+    "href": "plot-gallery/basic.html",
+    "title": "Basic Plots",
+    "section": "",
+    "text": "Foundations of Plots View Slide Deck →\n\n\nExplore foundational plots grouped by data type and relationship\n\n\n\nIncludes: Bar chart, Pie chart, Donut chart, Stacked bar chart 🔗 View Slide Deck →\n\n\n\n\nIncludes: Histogram, Density plot, Scatter plot\n🔗 View Slide Deck →\n\n\n\n\nIncludes: Box plot, Grouped Bar, Stacked Bar plot 🔗 View Slide Deck →\n\n\n\n\nIncludes: Simple Line Chart, Multiple Line Chart (comparing groups), Line Chart with Points 🔗 View Slide Deck →"
+  },
+  {
+    "objectID": "plot-gallery/basic.html#basic-plot",
+    "href": "plot-gallery/basic.html#basic-plot",
+    "title": "Basic Plots",
+    "section": "",
+    "text": "Explore foundational plots grouped by data type and relationship\n\n\n\nIncludes: Bar chart, Pie chart, Donut chart, Stacked bar chart 🔗 View Slide Deck →\n\n\n\n\nIncludes: Histogram, Density plot, Scatter plot\n🔗 View Slide Deck →\n\n\n\n\nIncludes: Box plot, Grouped Bar, Stacked Bar plot 🔗 View Slide Deck →\n\n\n\n\nIncludes: Simple Line Chart, Multiple Line Chart (comparing groups), Line Chart with Points 🔗 View Slide Deck →"
+  },
+  {
+    "objectID": "data-visualization/ggplot_grammar.html",
+    "href": "data-visualization/ggplot_grammar.html",
+    "title": "Grammar of Graphics",
+    "section": "",
+    "text": "Includes: Foundations & Basic Geoms View Slide Deck →"
+  },
+  {
+    "objectID": "data-visualization/ggplot_grammar.html#grammar-in-one-minute",
+    "href": "data-visualization/ggplot_grammar.html#grammar-in-one-minute",
+    "title": "Grammar of Graphics",
+    "section": "The grammar in one minute",
+    "text": "The grammar in one minute\nA ggplot is built in layers: data + aesthetic mappings (aes(): which variable goes to x, y, colour) + a geom (the marks), then labels, facets and a theme. Each + adds one layer.\n\nlibrary(ggplot2)\nncd &lt;- readr::read_csv(\"../data/ncd_round1.csv\", show_col_types = FALSE)\n\nggplot(ncd, aes(x = bmi, y = waist, colour = sex)) +   # data + mappings\n  geom_point(alpha = 0.6) +                            # the marks\n  labs(x = \"BMI (kg/m²)\", y = \"Waist (cm)\") +          # labels with units\n  facet_wrap(~ residence)                              # one panel per residence\n\nWarning: Removed 6 rows containing missing values or values outside the scale range\n(`geom_point()`)."
+  },
+  {
+    "objectID": "data-visualization/ggplot_grammar.html#which-plot",
+    "href": "data-visualization/ggplot_grammar.html#which-plot",
+    "title": "Grammar of Graphics",
+    "section": "Which plot for which data?",
+    "text": "Which plot for which data?\n\n\n\n\n\n\n\n\nYou want to show\nPlot\nggplot2\n\n\n\n\nThe shape of one continuous variable\nhistogram\ngeom_histogram()\n\n\nCounts of one categorical variable\nbar chart\ngeom_bar()\n\n\nA continuous variable by a category\nbox plot\ngeom_boxplot()\n\n\nTwo continuous variables\nscatter plot\ngeom_point()"
+  },
+  {
+    "objectID": "data-visualization/ggplot_grammar.html#check-yourself",
+    "href": "data-visualization/ggplot_grammar.html#check-yourself",
+    "title": "Grammar of Graphics",
+    "section": "Check yourself",
+    "text": "Check yourself\n\nYou want to see the shape of the systolic pressure of 300 adults. Which plot?\n\nA bar chart of the pressures\nA box plot of the two sexes\nA histogram of the pressures\nA scatter plot of age and pressure\n\n\n\nIn ggplot(ncd, aes(x = bmi, y = waist)) + geom_point(), what does aes() do?\n\nIt chooses the colour of the points on the plot\nIt maps variables to the x and y positions\nIt draws the points that make up the plot\nIt sets the theme and the labels of the axes\n\n\n\nWhat does facet_wrap(~ residence) do?\n\nIt joins urban and rural adults into a single panel\nIt colours the points by residence in one panel\nIt splits the plot into one panel for each residence\nIt removes adults with a missing residence value\n\n\n\nggplot warns: Removed 6 rows containing missing values. What does it mean?\n\nSix points were left out because a value is missing\nSix points were hidden because they are outliers\nSix rows of the data file have been deleted for good\nSix points were drawn twice by mistake on the plot\n\n\n\nA box plot shows the median as a line inside the box. The box itself covers the middle ____ percent of the data. (a number)\n\nScore:"
+  },
+  {
+    "objectID": "data-visualization/ggplot_grammar.html#practice-lab",
+    "href": "data-visualization/ggplot_grammar.html#practice-lab",
+    "title": "Grammar of Graphics",
+    "section": "Practice lab",
+    "text": "Practice lab\nLab 4 · First Plots (about 30 minutes): a histogram, a bar chart, a box plot and a scatter plot of the survey data, then labels, a theme and facets. Download lab4_first_plots.R and ncd_round1.csv, put the file in the data/ folder of an RStudio project and replace each ___. The Region 1 world First Plots in the game practises the same skills."
+  },
+  {
+    "objectID": "downloads.html",
+    "href": "downloads.html",
+    "title": "Downloads",
+    "section": "",
+    "text": "Below are the workshop downloads for cheat sheets, example scripts, and source files.\n\n\n\nData Import\nData Transformation\nData Visualization\nFactors\npurrr\nR Markdown\nRStudio IDE\nStrings\ntidyr\nTidyverse Cheat Sheet\n\n\n\n\n\nNCTOH Intro script\nNCTOH 2026 script\nData Analysis Abridged script\nData Wrangle script\nData Visualization script\n\n\n\n\n\nOpen the cheat sheets for quick reference on importing, transforming, and visualizing data in R.\nUse the workshop scripts as working examples or starting templates for your own analysis.\nSave the files locally and open them in RStudio for editing and practice."
+  },
+  {
+    "objectID": "downloads.html#cheat-sheets",
+    "href": "downloads.html#cheat-sheets",
+    "title": "Downloads",
+    "section": "",
+    "text": "Data Import\nData Transformation\nData Visualization\nFactors\npurrr\nR Markdown\nRStudio IDE\nStrings\ntidyr\nTidyverse Cheat Sheet"
+  },
+  {
+    "objectID": "downloads.html#workshop-scripts",
+    "href": "downloads.html#workshop-scripts",
+    "title": "Downloads",
+    "section": "",
+    "text": "NCTOH Intro script\nNCTOH 2026 script\nData Analysis Abridged script\nData Wrangle script\nData Visualization script"
+  },
+  {
+    "objectID": "downloads.html#how-to-use-these-files",
+    "href": "downloads.html#how-to-use-these-files",
+    "title": "Downloads",
+    "section": "",
+    "text": "Open the cheat sheets for quick reference on importing, transforming, and visualizing data in R.\nUse the workshop scripts as working examples or starting templates for your own analysis.\nSave the files locally and open them in RStudio for editing and practice."
+  },
+  {
+    "objectID": "welcome.html",
+    "href": "welcome.html",
+    "title": "Welcome",
+    "section": "",
+    "text": "🟢 Open Access\nBasic Track\nStep 1 of the self-study path. Start here if you are new to R: you will set up R, wrangle a dataset, draw your first plots, choose a statistical test and write a reproducible report."
+  },
+  {
+    "objectID": "welcome.html#self-study-plan",
+    "href": "welcome.html#self-study-plan",
+    "title": "Welcome",
+    "section": "🗓️ Self-study plan",
+    "text": "🗓️ Self-study plan\nWork through the steps in order. Tick a step when you have finished it; ticks are saved in this browser.\n\n\nSet up R and write your first lines\nGetting Started: install R and RStudio, objects, vectors and data frames.\nWrangle a dataset\nData Wrangling (Tidyverse), then Merging Datasets. Practise with the Practice Slides.\nDraw your first plots\nGrammar of Graphics, then copy and adapt examples from the Basic Plot Gallery.\nChoose and run a statistical test\nTest Selection Guide, then ggstatsplot — Intro to plot a test and its result together.\nMeet regression\nRegression Analysis: a first look. The Regression track covers it in depth.\nWrite it up\nQuarto Basics: turn your code and results into a report.\nCheck yourself and move on\nTake the Region 1 post-test in the game. At 70% or more, continue with the Moderate track (Step 2 on the main page)."
+  },
+  {
+    "objectID": "welcome.html#what-you-will-be-able-to-do",
+    "href": "welcome.html#what-you-will-be-able-to-do",
+    "title": "Welcome",
+    "section": "🎯 What you will be able to do",
+    "text": "🎯 What you will be able to do\n\nUse R to import, clean and reshape data\nBuild clear basic plots with ggplot2\nPick a suitable statistical test and read its output\nProduce a reproducible report with Quarto"
+  },
+  {
+    "objectID": "welcome.html#downloads",
+    "href": "welcome.html#downloads",
+    "title": "Welcome",
+    "section": "📥 Downloads",
+    "text": "📥 Downloads\n\nCheat sheets: RStudio IDE · Data import · Data transformation · Data visualization · R Markdown\nExample scripts: Intro · Data wrangling · Data visualization\nEverything else is on the Downloads page.\n\n\n💡 Tip: New to R? Do not skip Step 1. Everything later assumes it."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Medical Statistics in R — Basic",
+    "section": "",
+    "text": "Opening the track home… continue."
+  },
+  {
+    "objectID": "contact.html",
+    "href": "contact.html",
+    "title": "Contact Us",
+    "section": "",
+    "text": "We welcome feedback, collaboration ideas, and questions about the workshop or its materials. Whether you’re an educator, learner, or curious explorer, feel free to reach out.\n\n\nDr. Rudresh Negi Assistant Professor, Community Medicine\nDr. Mukul Maheshwari\nAssistant Professor, Community Medicine\nEmail: ryan00700@gmail.com\nGitHub: github.com/SpaRroW410\n\n\n\n\n\nCompetency-based medical education\nTime trend analysis\nData visualization and analytics in R\nCurriculum design using Quarto\nFinancial modeling for health economics\nStrategic learning tools and gamified pedagogy\n\n\n\n\n\nIf you’re experiencing issues with the site or workshop materials, please include:\n\nYour R version and operating system\nA brief description of the error\nScreenshot or code snippet (if applicable)\n\nWe’ll do our best to respond promptly and help you troubleshoot.\n\n\n\n\nTo receive updates on new modules, public releases, or upcoming workshops, watch the GitHub repo or connect via email."
+  },
+  {
+    "objectID": "contact.html#get-in-touch",
+    "href": "contact.html#get-in-touch",
+    "title": "Contact Us",
+    "section": "",
+    "text": "We welcome feedback, collaboration ideas, and questions about the workshop or its materials. Whether you’re an educator, learner, or curious explorer, feel free to reach out.\n\n\nDr. Rudresh Negi Assistant Professor, Community Medicine\nDr. Mukul Maheshwari\nAssistant Professor, Community Medicine\nEmail: ryan00700@gmail.com\nGitHub: github.com/SpaRroW410\n\n\n\n\n\nCompetency-based medical education\nTime trend analysis\nData visualization and analytics in R\nCurriculum design using Quarto\nFinancial modeling for health economics\nStrategic learning tools and gamified pedagogy\n\n\n\n\n\nIf you’re experiencing issues with the site or workshop materials, please include:\n\nYour R version and operating system\nA brief description of the error\nScreenshot or code snippet (if applicable)\n\nWe’ll do our best to respond promptly and help you troubleshoot.\n\n\n\n\nTo receive updates on new modules, public releases, or upcoming workshops, watch the GitHub repo or connect via email."
+  },
+  {
+    "objectID": "references.html",
+    "href": "references.html",
+    "title": "References",
+    "section": "",
+    "text": "The works the tracks and workshops are built on, grouped by topic. Under each entry: where on the site it is used. Journal articles and books with a DOI were checked against their Crossref records; software citations come from each package’s own citation(), for the versions used to build the site (November 2026)."
+  },
+  {
+    "objectID": "references.html#reporting-guidelines",
+    "href": "references.html#reporting-guidelines",
+    "title": "References",
+    "section": "Reporting guidelines",
+    "text": "Reporting guidelines\n\nvon Elm E, Altman DG, Egger M, Pocock SJ, Gøtzsche PC, Vandenbroucke JP. The Strengthening the Reporting of Observational Studies in Epidemiology (STROBE) statement: guidelines for reporting observational studies. The Lancet. 2007;370(9596):1453–1457. doi:10.1016/S0140-6736(07)61602-X\nRegression workshop, Session 6; A7 Missing data, Session 5\nCollins GS, Reitsma JB, Altman DG, Moons KGM. Transparent reporting of a multivariable prediction model for individual prognosis or diagnosis (TRIPOD): the TRIPOD statement. BMJ. 2015;350:g7594. doi:10.1136/bmj.g7594\nA8 Prediction models, Sessions 1 and 5; A7 Missing data, Session 5\nSchulz KF, Altman DG, Moher D. CONSORT 2010 Statement: updated guidelines for reporting parallel group randomised trials. BMJ. 2010;340:c332. doi:10.1136/bmj.c332\nA7 Missing data, Session 5\nCampbell MK, Piaggio G, Elbourne DR, Altman DG. Consort 2010 statement: extension to cluster randomised trials. BMJ. 2012;345:e5661. doi:10.1136/bmj.e5661\nCONSORT for cluster randomised trials: A4 Clustered and repeated data, Session 5"
+  },
+  {
+    "objectID": "references.html#data-handling-visualization-and-reproducible-documents",
+    "href": "references.html#data-handling-visualization-and-reproducible-documents",
+    "title": "References",
+    "section": "Data handling, visualization and reproducible documents",
+    "text": "Data handling, visualization and reproducible documents\n\nWickham H, Çetinkaya-Rundel M, Grolemund G. R for Data Science. 2nd ed. O’Reilly Media; 2023. Free online: https://r4ds.hadley.nz\nBackground reading for R Foundations and Data Wrangling\nWilke CO. Fundamentals of Data Visualization. O’Reilly Media; 2019. Free online: https://clauswilke.com/dataviz/\nMatching Data to Plots; ggplot2 module 4\nTufte ER. The Visual Display of Quantitative Information. 2nd ed. Graphics Press; 2001.\nData-to-ink ratio: Best Practices; ggplot2 module 2\nFew S. Show Me the Numbers: Designing Tables and Graphs to Enlighten. Analytics Press; 2004.\ntheme_few(): ggplot2 module 2\nCleveland WS, McGill R. Graphical Perception: Theory, Experimentation, and Application to the Development of Graphical Methods. Journal of the American Statistical Association. 1984;79(387):531–554. doi:10.1080/01621459.1984.10478080\nThe research behind Cleveland dot plots: Matching Data to Plots; Intermediate Plot Gallery"
+  },
+  {
+    "objectID": "references.html#regression-model-checking-and-prediction",
+    "href": "references.html#regression-model-checking-and-prediction",
+    "title": "References",
+    "section": "Regression, model checking and prediction",
+    "text": "Regression, model checking and prediction\n\nHosmer DW, Lemeshow S, Sturdivant RX. Applied Logistic Regression. 3rd ed. Wiley; 2013. doi:10.1002/9781118548387\nRegression workshop, Sessions 3 and 5; A8 Prediction models, Session 2\nHosmer DW, Lemeshow S. Goodness of fit tests for the multiple logistic regression model. Communications in Statistics - Theory and Methods. 1980;9(10):1043–1069. doi:10.1080/03610928008827941\nThe Hosmer–Lemeshow test: Regression workshop, Session 5; A8 Prediction models, Session 2\nHarrell FE. Regression Modeling Strategies. 2nd ed. Springer; 2015. doi:10.1007/978-3-319-19425-7\nBackground reading for A6 Curves and interactions and A8 Prediction models\nSteyerberg EW. Clinical Prediction Models. 2nd ed. Springer; 2019. doi:10.1007/978-3-030-16399-0\nBackground reading for A8 Prediction models\nRiley RD, Ensor J, Snell KIE, Harrell FE, Martin GP, Reitsma JB, et al. Calculating the sample size required for developing a clinical prediction model. BMJ. 2020:m441. doi:10.1136/bmj.m441\nSample size for prediction models: A8 Prediction models, Session 1\nVickers AJ, Elkin EB. Decision Curve Analysis: A Novel Method for Evaluating Prediction Models. Medical Decision Making. 2006;26(6):565–574. doi:10.1177/0272989X06295361\nDecision curves: A8 Prediction models, Sessions 4 and 5"
+  },
+  {
+    "objectID": "references.html#survival-analysis",
+    "href": "references.html#survival-analysis",
+    "title": "References",
+    "section": "Survival analysis",
+    "text": "Survival analysis\n\nKaplan EL, Meier P. Nonparametric Estimation from Incomplete Observations. Journal of the American Statistical Association. 1958;53(282):457–481. doi:10.1080/01621459.1958.10501452\nKaplan–Meier estimator: A1 Survival, Sessions 1–3\nCox DR. Regression Models and Life-Tables. Journal of the Royal Statistical Society Series B: Statistical Methodology. 1972;34(2):187–202. doi:10.1111/j.2517-6161.1972.tb00899.x\nCox model: A1 Survival, Sessions 4–5; Regression Analysis page\nSchoenfeld D. Partial residuals for the proportional hazards regression model. Biometrika. 1982;69(1):239–241. doi:10.1093/biomet/69.1.239\nSchoenfeld residuals: A1 Survival, Session 5\nGrambsch PM, Therneau TM. Proportional hazards tests and diagnostics based on weighted residuals. Biometrika. 1994;81(3):515–526. doi:10.1093/biomet/81.3.515\nProportional hazards test (cox.zph): A1 Survival, Session 5"
+  },
+  {
+    "objectID": "references.html#survey-data-missing-data-and-causal-inference",
+    "href": "references.html#survey-data-missing-data-and-causal-inference",
+    "title": "References",
+    "section": "Survey data, missing data and causal inference",
+    "text": "Survey data, missing data and causal inference\n\nKish L. Survey Sampling. New York: Wiley; 1965.\nEffective sample size: A5 Survey data, Session 4\nLumley T. Complex Surveys. Wiley; 2010. doi:10.1002/9780470580066\nBackground reading for A5 Survey data\nRubin DB. Multiple Imputation for Nonresponse in Surveys. Wiley; 1987. doi:10.1002/9780470316696\nRubin’s rules: A7 Missing data, Sessions 3–5\nvan Buuren S. Flexible Imputation of Missing Data, Second Edition. 2nd ed. Chapman & Hall/CRC; 2018. doi:10.1201/9780429492259\nBackground reading for A7 Missing data\nHernán MA, Robins JM. Causal Inference: What If. Boca Raton: Chapman & Hall/CRC; 2020. Free online: https://miguelhernan.org/whatifbook\nBackground reading for A9 Causal inference\nRosenbaum PR, Rubin DB. The central role of the propensity score in observational studies for causal effects. Biometrika. 1983;70(1):41–55. doi:10.1093/biomet/70.1.41\nPropensity scores: A9 Causal inference, Session 3\nAustin PC. An Introduction to Propensity Score Methods for Reducing the Effects of Confounding in Observational Studies. Multivariate Behavioral Research. 2011;46(3):399–424. doi:10.1080/00273171.2011.568786\nBackground reading for A9 Causal inference, Sessions 3–4\nVanderWeele TJ, Ding P. Sensitivity Analysis in Observational Research: Introducing the E-Value. Annals of Internal Medicine. 2017;167(4):268–274. doi:10.7326/M16-2607\nE-values (EValue package): A9 Causal inference, Session 5"
+  },
+  {
+    "objectID": "references.html#spatial-statistics",
+    "href": "references.html#spatial-statistics",
+    "title": "References",
+    "section": "Spatial statistics",
+    "text": "Spatial statistics\n\nMoran PAP. Notes on continuous stochastic phenomena. Biometrika. 1950;37:17–23. doi:10.1093/biomet/37.1-2.17\nMoran’s I: GIS workshop, Session 3; Global Moran’s I page\nGeary RC. The Contiguity Ratio and Statistical Mapping. The Incorporated Statistician. 1954;5(3):115. doi:10.2307/2986645\nGeary’s C: GIS workshop, Session 3; Geary’s C, Getis-Ord, Join Counts, Scan Statistic page\nAnselin L. Local Indicators of Spatial Association—LISA. Geographical Analysis. 1995;27(2):93–115. doi:10.1111/j.1538-4632.1995.tb00338.x\nLocal Moran’s I (LISA): GIS workshop, Sessions 3–4; Local Moran’s I page\nGetis A, Ord JK. The Analysis of Spatial Association by Use of Distance Statistics. Geographical Analysis. 1992;24(3):189–206. doi:10.1111/j.1538-4632.1992.tb00261.x\nGetis–Ord statistics: GIS workshop, Session 4; Geary’s C, Getis-Ord, … page\nOrd JK, Getis A. Local Spatial Autocorrelation Statistics: Distributional Issues and an Application. Geographical Analysis. 1995;27(4):286–306. doi:10.1111/j.1538-4632.1995.tb00912.x\nGetis–Ord Gi* hot spots: GIS workshop, Session 4\nKulldorff M. A spatial scan statistic. Communications in Statistics - Theory and Methods. 1997;26(6):1481–1496. doi:10.1080/03610929708831995\nScan statistic: GIS workshop, Session 4; Geary’s C, Getis-Ord, … page"
+  },
+  {
+    "objectID": "references.html#software",
+    "href": "references.html#software",
+    "title": "References",
+    "section": "Software",
+    "text": "Software\n\nR Core Team (2024). R: A Language and Environment for Statistical Computing. R Foundation for Statistical Computing, Vienna, Austria. https://www.R-project.org/.\nEverything on the site (R 4.3.3)\nAllaire JJ, Teague C, Xie Y, Dervieux C. Quarto [computer software]. Zenodo; 2022. doi:10.5281/zenodo.5960048\nThe site, slides and reports; Quarto pages in every track\nXie Y (2026). knitr: A General-Purpose Package for Dynamic Report Generation in R. R package version 1.52, https://yihui.org/knitr/.\nRunning R inside Quarto documents\nWickham H, Averick M, Bryan J, Chang W, McGowan LD, François R, Grolemund G, Hayes A, Henry L, Hester J, Kuhn M, Pedersen TL, Miller E, Bache SM, Müller K, Ooms J, Robinson D, Seidel DP, Spinu V, Takahashi K, Vaughan D, Wilke C, Woo K, Yutani H (2019). “Welcome to the tidyverse.” Journal of Open Source Software, 4(43), 1686. doi:10.21105/joss.01686 https://doi.org/10.21105/joss.01686.\nData wrangling and plots throughout\nWickham H (2016). ggplot2: Elegant Graphics for Data Analysis. Springer-Verlag New York. ISBN 978-3-319-24277-4, https://ggplot2.tidyverse.org.\nEvery plot; ggplot2 modules 1–4\nSjoberg D, Whiting K, Curry M, Lavery J, Larmarange J (2021). “Reproducible Summary Tables with the gtsummary Package.” The R Journal, 13, 570-580. doi:10.32614/RJ-2021-053 https://doi.org/10.32614/RJ-2021-053, https://doi.org/10.32614/RJ-2021-053.\nTable 1 and regression tables: gtsummary page; workshops\nPatil I. Visualizations with statistical details: the ‘ggstatsplot’ approach. Journal of Open Source Software. 2021;6(61):3167. doi:10.21105/joss.03167\nggstatsplot pages (Intro, Intermediate, Advanced)\nLüdecke D, Ben-Shachar M, Patil I, Waggoner P, Makowski D (2021). “performance: An R Package for Assessment, Comparison and Testing of Statistical Models.” Journal of Open Source Software, 6(60), 3139. doi:10.21105/joss.03139 https://doi.org/10.21105/joss.03139.\nModel checks: Regression Analysis page; A4 Clustered data, Session 1\nTherneau T (2026). A Package for Survival Analysis in R. R package version 3.8-12, https://CRAN.R-project.org/package=survival.\nA1 Survival analysis\nSjoberg D, Sreeram S, Baillie M, Fruechtenicht C, Haesendonckx S, Treis T (2026). ggsurvfit: Flexible Time-to-Event Figures. R package version 1.2.1, https://www.danieldsjoberg.com/ggsurvfit/, https://github.com/pharmaverse/ggsurvfit.\nKaplan–Meier plots: A1 Survival, Session 2\nVenables WN, Ripley BD (2002). Modern Applied Statistics with S, Fourth edition. Springer, New York. ISBN 0-387-95457-0, https://www.stats.ox.ac.uk/pub/MASS4/.\nglm.nb: A2 Counts, Sessions 3–5; polr: A3 Ordinal, Sessions 2, 3 and 5\nJackman S (2024). pscl: Classes and Methods for R Developed in the Political Science Computational Laboratory. University of Sydney, Sydney, Australia. R package version 1.5.9, https://github.com/atahk/pscl/.\nZero-inflated and hurdle models: A2 Counts, Session 4\nChristensen R (2026). ordinal-Regression Models for Ordinal Data. R package version 2026.7-26, https://CRAN.R-project.org/package=ordinal.\nOrdinal regression: A3 Ordinal and multinomial\nSchlegel B, Steenbergen M (2020). brant: Test for Parallel Regression Assumption. R package version 0.3-0, https://benjaminschlegel.ch/r/brant/.\nProportional odds check: A3, Sessions 3 and 5\nBates D, Mächler M, Bolker B, Walker S (2015). “Fitting Linear Mixed-Effects Models Using lme4.” Journal of Statistical Software, 67(1), 1-48. doi:10.18637/jss.v067.i01 https://doi.org/10.18637/jss.v067.i01.\nMixed models: A4 Clustered and repeated data\nKuznetsova A, Brockhoff PB, Christensen RHB (2017). “lmerTest Package: Tests in Linear Mixed Effects Models.” Journal of Statistical Software, 82(13), 1-26. doi:10.18637/jss.v082.i13 https://doi.org/10.18637/jss.v082.i13.\nP-values for mixed models: A4, Session 3\nHalekoh U, Højsgaard S, Yan J (2006). “The R Package geepack for Generalized Estimating Equations.” Journal of Statistical Software, 15/2, 1-11.\nGEE: A4, Session 2\nZeileis A, Köll S, Graham N (2020). “Various Versatile Variances: An Object-Oriented Implementation of Clustered Covariances in R.” Journal of Statistical Software, 95(1), 1-36. doi:10.18637/jss.v095.i01 https://doi.org/10.18637/jss.v095.i01.\nRobust and cluster-robust standard errors: Regression workshop; A2; A4, Session 2; A9, Session 4\nPustejovsky JE (2026). clubSandwich: Cluster-Robust (Sandwich) Variance Estimators with Small-Sample Corrections. R package version 0.7.0, http://jepusto.github.io/clubSandwich/.\nSmall-sample cluster-robust standard errors: A4, Session 2\nLumley T (2026). “survey: analysis of complex survey samples.” R package version 4.5.\nComplex survey analysis: A5 Survey data\nFreedman Ellis G, Schneider B (2026). srvyr: ‘dplyr’-Like Syntax for Summary Statistics of Survey Data. R package version 1.3.1, https://github.com/gergness/srvyr/, http://gdfe.co/srvyr/.\nSurvey analysis with dplyr syntax: A5, Session 2\nWood SN (2011). “Fast stable restricted maximum likelihood and marginal likelihood estimation of semiparametric generalized linear models.” Journal of the Royal Statistical Society (B), 73(1), 3-36.\nGeneralised additive models: A6 Curves, Session 3\nLenth R, Piaskowski J (2026). emmeans: Estimated Marginal Means, aka Least-Squares Means. R package version 2.0.4, https://github.com/rvlenth/emmeans/, https://rvlenth.github.io/emmeans/.\nMarginal means and contrasts: A4, Session 4; A6, Session 4\nvan Buuren S, Groothuis-Oudshoorn K (2011). “mice: Multivariate Imputation by Chained Equations in R.” Journal of Statistical Software, 45(3), 1-67. doi:10.18637/jss.v045.i03 https://doi.org/10.18637/jss.v045.i03.\nMultiple imputation: A7 Missing data\nTierney N, Cook D (2023). “Expanding Tidy Data Principles to Facilitate Missing Data Exploration, Visualization and Assessment of Imputations.” Journal of Statistical Software, 105(7), 1-31. doi:10.18637/jss.v105.i07 https://doi.org/10.18637/jss.v105.i07.\nMissing-data patterns: A7 cheat sheet; Debugging Plots page\nRobin X, Turck N, Hainard A, Tiberti N, Lisacek F, Sanchez J, Müller M (2011). “pROC: an open-source package for R and S+ to analyze and compare ROC curves.” BMC Bioinformatics, 12, 77.\nROC curves and AUC: Regression workshop, Session 6; A8 cheat sheet\nFriedman J, Hastie T, Tibshirani R (2010). “Regularization Paths for Generalized Linear Models via Coordinate Descent.” Journal of Statistical Software, 33(1), 1-22. doi:10.18637/jss.v033.i01 https://doi.org/10.18637/jss.v033.i01.\nShrinkage (lasso, ridge): A8, Session 4\nTextor J, van der Zander B, Gilthorpe MS, Liśkiewicz M, Ellison GT (2016). “Robust causal inference using directed acyclic graphs: the R package ‘dagitty’.” International Journal of Epidemiology, 45(6), 1887-1894. doi:10.1093/ije/dyw341 https://doi.org/10.1093/ije/dyw341.\nDAGs and adjustment sets: A9, Session 1\nHo D, Imai K, King G, Stuart E (2011). “MatchIt: Nonparametric Preprocessing for Parametric Causal Inference.” Journal of Statistical Software, 42(8), 1-28. doi:10.18637/jss.v042.i08 https://doi.org/10.18637/jss.v042.i08.\nPropensity score matching: A9, Session 3\nGreifer N (2026). cobalt: Covariate Balance Tables and Plots. R package version 5.0.0, https://github.com/ngreifer/cobalt, https://ngreifer.github.io/cobalt/.\nBalance checks: A9 cheat sheet\nPebesma E, Bivand R (2023). Spatial Data Science: With applications in R. Chapman and Hall/CRC. doi:10.1201/9780429459016 https://doi.org/10.1201/9780429459016, https://r-spatial.org/book/.\nSpatial data: GIS track\nBivand R, Wong D (2018). “Comparing implementations of global and local indicators of spatial association.” TEST, 27(3), 716-748. doi:10.1007/s11749-018-0599-x https://doi.org/10.1007/s11749-018-0599-x.\nNeighbours, Moran’s I, LISA, Getis–Ord: GIS track\nBivand R, Millo G, Piras G (2021). “A Review of Software for Spatial Econometrics in R.” Mathematics, 9(11). doi:10.3390/math9111276 https://doi.org/10.3390/math9111276, https://www.mdpi.com/2227-7390/9/11/1276.\nSpatial regression: Spatial Regression and Residual Tests page\nFrench J (2026). smerc: Statistical Methods for Regional Counts. R package version 1.8.6.\nScan statistic: GIS cheat sheet; Geary’s C, Getis-Ord, … page"
   },
   {
     "objectID": "ggstatsplot/ggstatsplot_intro.html",
@@ -301,158 +560,18 @@
     "text": "Further reading\n\nggstatsplot documentation\nPatil, I. (2021). Visualizations with statistical details. JOSS, 6(61), 3167."
   },
   {
-    "objectID": "references.html",
-    "href": "references.html",
-    "title": "References",
+    "objectID": "quarto_repro_w/reproducible_writing.html",
+    "href": "quarto_repro_w/reproducible_writing.html",
+    "title": "Reproducible Writing with Quarto",
     "section": "",
-    "text": "The works the tracks and workshops are built on, grouped by topic. Under each entry: where on the site it is used. Journal articles and books with a DOI were checked against their Crossref records; software citations come from each package’s own citation(), for the versions used to build the site (November 2026)."
+    "text": "Quarto enables reproducible research by combining code, text, and output in a single document.\n\n\n\n\n\nThe mean age is NA years.\n\n\n\n\nggplot(gtsummary::trial, aes(x = age)) +\n  geom_histogram(binwidth = 5, fill = \"blue\", alpha = 0.7) +\n  theme_minimal()\n\nWarning: Removed 11 rows containing non-finite outside the scale range\n(`stat_bin()`).\n\n\n\n\n\n\n\n\nFigure 1: Distribution of Age\n\n\n\n\n\n\n\n\n\ndata_1 %&gt;% \n  summarise(\n    Mean_Age = mean(Age),\n    SD_Age = sd(Age),\n    Mean_SBP = mean(SysBP_0m),\n    SD_SBP = sd(SysBP_0m)\n  ) %&gt;% \n  knitr::kable()\n\n\n\nTable 1: Summary Statistics\n\n\n\n\n\n\nMean_Age\nSD_Age\nMean_SBP\nSD_SBP\n\n\n\n\n49.745\n17.71466\n135.08\n13.58256\n\n\n\n\n\n\n\n\n\n\n\nQuarto supports citations using BibTeX or DOI."
   },
   {
-    "objectID": "references.html#reporting-guidelines",
-    "href": "references.html#reporting-guidelines",
-    "title": "References",
-    "section": "Reporting guidelines",
-    "text": "Reporting guidelines\n\nvon Elm E, Altman DG, Egger M, Pocock SJ, Gøtzsche PC, Vandenbroucke JP. The Strengthening the Reporting of Observational Studies in Epidemiology (STROBE) statement: guidelines for reporting observational studies. The Lancet. 2007;370(9596):1453–1457. doi:10.1016/S0140-6736(07)61602-X\nRegression workshop, Session 6; A7 Missing data, Session 5\nCollins GS, Reitsma JB, Altman DG, Moons KGM. Transparent reporting of a multivariable prediction model for individual prognosis or diagnosis (TRIPOD): the TRIPOD statement. BMJ. 2015;350:g7594. doi:10.1136/bmj.g7594\nA8 Prediction models, Sessions 1 and 5; A7 Missing data, Session 5\nSchulz KF, Altman DG, Moher D. CONSORT 2010 Statement: updated guidelines for reporting parallel group randomised trials. BMJ. 2010;340:c332. doi:10.1136/bmj.c332\nA7 Missing data, Session 5\nCampbell MK, Piaggio G, Elbourne DR, Altman DG. Consort 2010 statement: extension to cluster randomised trials. BMJ. 2012;345:e5661. doi:10.1136/bmj.e5661\nCONSORT for cluster randomised trials: A4 Clustered and repeated data, Session 5"
-  },
-  {
-    "objectID": "references.html#data-handling-visualization-and-reproducible-documents",
-    "href": "references.html#data-handling-visualization-and-reproducible-documents",
-    "title": "References",
-    "section": "Data handling, visualization and reproducible documents",
-    "text": "Data handling, visualization and reproducible documents\n\nWickham H, Çetinkaya-Rundel M, Grolemund G. R for Data Science. 2nd ed. O’Reilly Media; 2023. Free online: https://r4ds.hadley.nz\nBackground reading for R Foundations and Data Wrangling\nWilke CO. Fundamentals of Data Visualization. O’Reilly Media; 2019. Free online: https://clauswilke.com/dataviz/\nMatching Data to Plots; ggplot2 module 4\nTufte ER. The Visual Display of Quantitative Information. 2nd ed. Graphics Press; 2001.\nData-to-ink ratio: Best Practices; ggplot2 module 2\nFew S. Show Me the Numbers: Designing Tables and Graphs to Enlighten. Analytics Press; 2004.\ntheme_few(): ggplot2 module 2\nCleveland WS, McGill R. Graphical Perception: Theory, Experimentation, and Application to the Development of Graphical Methods. Journal of the American Statistical Association. 1984;79(387):531–554. doi:10.1080/01621459.1984.10478080\nThe research behind Cleveland dot plots: Matching Data to Plots; Intermediate Plot Gallery"
-  },
-  {
-    "objectID": "references.html#regression-model-checking-and-prediction",
-    "href": "references.html#regression-model-checking-and-prediction",
-    "title": "References",
-    "section": "Regression, model checking and prediction",
-    "text": "Regression, model checking and prediction\n\nHosmer DW, Lemeshow S, Sturdivant RX. Applied Logistic Regression. 3rd ed. Wiley; 2013. doi:10.1002/9781118548387\nRegression workshop, Sessions 3 and 5; A8 Prediction models, Session 2\nHosmer DW, Lemeshow S. Goodness of fit tests for the multiple logistic regression model. Communications in Statistics - Theory and Methods. 1980;9(10):1043–1069. doi:10.1080/03610928008827941\nThe Hosmer–Lemeshow test: Regression workshop, Session 5; A8 Prediction models, Session 2\nHarrell FE. Regression Modeling Strategies. 2nd ed. Springer; 2015. doi:10.1007/978-3-319-19425-7\nBackground reading for A6 Curves and interactions and A8 Prediction models\nSteyerberg EW. Clinical Prediction Models. 2nd ed. Springer; 2019. doi:10.1007/978-3-030-16399-0\nBackground reading for A8 Prediction models\nRiley RD, Ensor J, Snell KIE, Harrell FE, Martin GP, Reitsma JB, et al. Calculating the sample size required for developing a clinical prediction model. BMJ. 2020:m441. doi:10.1136/bmj.m441\nSample size for prediction models: A8 Prediction models, Session 1\nVickers AJ, Elkin EB. Decision Curve Analysis: A Novel Method for Evaluating Prediction Models. Medical Decision Making. 2006;26(6):565–574. doi:10.1177/0272989X06295361\nDecision curves: A8 Prediction models, Sessions 4 and 5"
-  },
-  {
-    "objectID": "references.html#survival-analysis",
-    "href": "references.html#survival-analysis",
-    "title": "References",
-    "section": "Survival analysis",
-    "text": "Survival analysis\n\nKaplan EL, Meier P. Nonparametric Estimation from Incomplete Observations. Journal of the American Statistical Association. 1958;53(282):457–481. doi:10.1080/01621459.1958.10501452\nKaplan–Meier estimator: A1 Survival, Sessions 1–3\nCox DR. Regression Models and Life-Tables. Journal of the Royal Statistical Society Series B: Statistical Methodology. 1972;34(2):187–202. doi:10.1111/j.2517-6161.1972.tb00899.x\nCox model: A1 Survival, Sessions 4–5; Regression Analysis page\nSchoenfeld D. Partial residuals for the proportional hazards regression model. Biometrika. 1982;69(1):239–241. doi:10.1093/biomet/69.1.239\nSchoenfeld residuals: A1 Survival, Session 5\nGrambsch PM, Therneau TM. Proportional hazards tests and diagnostics based on weighted residuals. Biometrika. 1994;81(3):515–526. doi:10.1093/biomet/81.3.515\nProportional hazards test (cox.zph): A1 Survival, Session 5"
-  },
-  {
-    "objectID": "references.html#survey-data-missing-data-and-causal-inference",
-    "href": "references.html#survey-data-missing-data-and-causal-inference",
-    "title": "References",
-    "section": "Survey data, missing data and causal inference",
-    "text": "Survey data, missing data and causal inference\n\nKish L. Survey Sampling. New York: Wiley; 1965.\nEffective sample size: A5 Survey data, Session 4\nLumley T. Complex Surveys. Wiley; 2010. doi:10.1002/9780470580066\nBackground reading for A5 Survey data\nRubin DB. Multiple Imputation for Nonresponse in Surveys. Wiley; 1987. doi:10.1002/9780470316696\nRubin’s rules: A7 Missing data, Sessions 3–5\nvan Buuren S. Flexible Imputation of Missing Data, Second Edition. 2nd ed. Chapman & Hall/CRC; 2018. doi:10.1201/9780429492259\nBackground reading for A7 Missing data\nHernán MA, Robins JM. Causal Inference: What If. Boca Raton: Chapman & Hall/CRC; 2020. Free online: https://miguelhernan.org/whatifbook\nBackground reading for A9 Causal inference\nRosenbaum PR, Rubin DB. The central role of the propensity score in observational studies for causal effects. Biometrika. 1983;70(1):41–55. doi:10.1093/biomet/70.1.41\nPropensity scores: A9 Causal inference, Session 3\nAustin PC. An Introduction to Propensity Score Methods for Reducing the Effects of Confounding in Observational Studies. Multivariate Behavioral Research. 2011;46(3):399–424. doi:10.1080/00273171.2011.568786\nBackground reading for A9 Causal inference, Sessions 3–4\nVanderWeele TJ, Ding P. Sensitivity Analysis in Observational Research: Introducing the E-Value. Annals of Internal Medicine. 2017;167(4):268–274. doi:10.7326/M16-2607\nE-values (EValue package): A9 Causal inference, Session 5"
-  },
-  {
-    "objectID": "references.html#spatial-statistics",
-    "href": "references.html#spatial-statistics",
-    "title": "References",
-    "section": "Spatial statistics",
-    "text": "Spatial statistics\n\nMoran PAP. Notes on continuous stochastic phenomena. Biometrika. 1950;37:17–23. doi:10.1093/biomet/37.1-2.17\nMoran’s I: GIS workshop, Session 3; Global Moran’s I page\nGeary RC. The Contiguity Ratio and Statistical Mapping. The Incorporated Statistician. 1954;5(3):115. doi:10.2307/2986645\nGeary’s C: GIS workshop, Session 3; Geary’s C, Getis-Ord, Join Counts, Scan Statistic page\nAnselin L. Local Indicators of Spatial Association—LISA. Geographical Analysis. 1995;27(2):93–115. doi:10.1111/j.1538-4632.1995.tb00338.x\nLocal Moran’s I (LISA): GIS workshop, Sessions 3–4; Local Moran’s I page\nGetis A, Ord JK. The Analysis of Spatial Association by Use of Distance Statistics. Geographical Analysis. 1992;24(3):189–206. doi:10.1111/j.1538-4632.1992.tb00261.x\nGetis–Ord statistics: GIS workshop, Session 4; Geary’s C, Getis-Ord, … page\nOrd JK, Getis A. Local Spatial Autocorrelation Statistics: Distributional Issues and an Application. Geographical Analysis. 1995;27(4):286–306. doi:10.1111/j.1538-4632.1995.tb00912.x\nGetis–Ord Gi* hot spots: GIS workshop, Session 4\nKulldorff M. A spatial scan statistic. Communications in Statistics - Theory and Methods. 1997;26(6):1481–1496. doi:10.1080/03610929708831995\nScan statistic: GIS workshop, Session 4; Geary’s C, Getis-Ord, … page"
-  },
-  {
-    "objectID": "references.html#software",
-    "href": "references.html#software",
-    "title": "References",
-    "section": "Software",
-    "text": "Software\n\nR Core Team (2024). R: A Language and Environment for Statistical Computing. R Foundation for Statistical Computing, Vienna, Austria. https://www.R-project.org/.\nEverything on the site (R 4.3.3)\nAllaire JJ, Teague C, Xie Y, Dervieux C. Quarto [computer software]. Zenodo; 2022. doi:10.5281/zenodo.5960048\nThe site, slides and reports; Quarto pages in every track\nXie Y (2026). knitr: A General-Purpose Package for Dynamic Report Generation in R. R package version 1.52, https://yihui.org/knitr/.\nRunning R inside Quarto documents\nWickham H, Averick M, Bryan J, Chang W, McGowan LD, François R, Grolemund G, Hayes A, Henry L, Hester J, Kuhn M, Pedersen TL, Miller E, Bache SM, Müller K, Ooms J, Robinson D, Seidel DP, Spinu V, Takahashi K, Vaughan D, Wilke C, Woo K, Yutani H (2019). “Welcome to the tidyverse.” Journal of Open Source Software, 4(43), 1686. doi:10.21105/joss.01686 https://doi.org/10.21105/joss.01686.\nData wrangling and plots throughout\nWickham H (2016). ggplot2: Elegant Graphics for Data Analysis. Springer-Verlag New York. ISBN 978-3-319-24277-4, https://ggplot2.tidyverse.org.\nEvery plot; ggplot2 modules 1–4\nSjoberg D, Whiting K, Curry M, Lavery J, Larmarange J (2021). “Reproducible Summary Tables with the gtsummary Package.” The R Journal, 13, 570-580. doi:10.32614/RJ-2021-053 https://doi.org/10.32614/RJ-2021-053, https://doi.org/10.32614/RJ-2021-053.\nTable 1 and regression tables: gtsummary page; workshops\nPatil I. Visualizations with statistical details: the ‘ggstatsplot’ approach. Journal of Open Source Software. 2021;6(61):3167. doi:10.21105/joss.03167\nggstatsplot pages (Intro, Intermediate, Advanced)\nLüdecke D, Ben-Shachar M, Patil I, Waggoner P, Makowski D (2021). “performance: An R Package for Assessment, Comparison and Testing of Statistical Models.” Journal of Open Source Software, 6(60), 3139. doi:10.21105/joss.03139 https://doi.org/10.21105/joss.03139.\nModel checks: Regression Analysis page; A4 Clustered data, Session 1\nTherneau T (2026). A Package for Survival Analysis in R. R package version 3.8-12, https://CRAN.R-project.org/package=survival.\nA1 Survival analysis\nSjoberg D, Sreeram S, Baillie M, Fruechtenicht C, Haesendonckx S, Treis T (2026). ggsurvfit: Flexible Time-to-Event Figures. R package version 1.2.1, https://www.danieldsjoberg.com/ggsurvfit/, https://github.com/pharmaverse/ggsurvfit.\nKaplan–Meier plots: A1 Survival, Session 2\nVenables WN, Ripley BD (2002). Modern Applied Statistics with S, Fourth edition. Springer, New York. ISBN 0-387-95457-0, https://www.stats.ox.ac.uk/pub/MASS4/.\nglm.nb: A2 Counts, Sessions 3–5; polr: A3 Ordinal, Sessions 2, 3 and 5\nJackman S (2024). pscl: Classes and Methods for R Developed in the Political Science Computational Laboratory. University of Sydney, Sydney, Australia. R package version 1.5.9, https://github.com/atahk/pscl/.\nZero-inflated and hurdle models: A2 Counts, Session 4\nChristensen R (2026). ordinal-Regression Models for Ordinal Data. R package version 2026.7-26, https://CRAN.R-project.org/package=ordinal.\nOrdinal regression: A3 Ordinal and multinomial\nSchlegel B, Steenbergen M (2020). brant: Test for Parallel Regression Assumption. R package version 0.3-0, https://benjaminschlegel.ch/r/brant/.\nProportional odds check: A3, Sessions 3 and 5\nBates D, Mächler M, Bolker B, Walker S (2015). “Fitting Linear Mixed-Effects Models Using lme4.” Journal of Statistical Software, 67(1), 1-48. doi:10.18637/jss.v067.i01 https://doi.org/10.18637/jss.v067.i01.\nMixed models: A4 Clustered and repeated data\nKuznetsova A, Brockhoff PB, Christensen RHB (2017). “lmerTest Package: Tests in Linear Mixed Effects Models.” Journal of Statistical Software, 82(13), 1-26. doi:10.18637/jss.v082.i13 https://doi.org/10.18637/jss.v082.i13.\nP-values for mixed models: A4, Session 3\nHalekoh U, Højsgaard S, Yan J (2006). “The R Package geepack for Generalized Estimating Equations.” Journal of Statistical Software, 15/2, 1-11.\nGEE: A4, Session 2\nZeileis A, Köll S, Graham N (2020). “Various Versatile Variances: An Object-Oriented Implementation of Clustered Covariances in R.” Journal of Statistical Software, 95(1), 1-36. doi:10.18637/jss.v095.i01 https://doi.org/10.18637/jss.v095.i01.\nRobust and cluster-robust standard errors: Regression workshop; A2; A4, Session 2; A9, Session 4\nPustejovsky JE (2026). clubSandwich: Cluster-Robust (Sandwich) Variance Estimators with Small-Sample Corrections. R package version 0.7.0, http://jepusto.github.io/clubSandwich/.\nSmall-sample cluster-robust standard errors: A4, Session 2\nLumley T (2026). “survey: analysis of complex survey samples.” R package version 4.5.\nComplex survey analysis: A5 Survey data\nFreedman Ellis G, Schneider B (2026). srvyr: ‘dplyr’-Like Syntax for Summary Statistics of Survey Data. R package version 1.3.1, https://github.com/gergness/srvyr/, http://gdfe.co/srvyr/.\nSurvey analysis with dplyr syntax: A5, Session 2\nWood SN (2011). “Fast stable restricted maximum likelihood and marginal likelihood estimation of semiparametric generalized linear models.” Journal of the Royal Statistical Society (B), 73(1), 3-36.\nGeneralised additive models: A6 Curves, Session 3\nLenth R, Piaskowski J (2026). emmeans: Estimated Marginal Means, aka Least-Squares Means. R package version 2.0.4, https://github.com/rvlenth/emmeans/, https://rvlenth.github.io/emmeans/.\nMarginal means and contrasts: A4, Session 4; A6, Session 4\nvan Buuren S, Groothuis-Oudshoorn K (2011). “mice: Multivariate Imputation by Chained Equations in R.” Journal of Statistical Software, 45(3), 1-67. doi:10.18637/jss.v045.i03 https://doi.org/10.18637/jss.v045.i03.\nMultiple imputation: A7 Missing data\nTierney N, Cook D (2023). “Expanding Tidy Data Principles to Facilitate Missing Data Exploration, Visualization and Assessment of Imputations.” Journal of Statistical Software, 105(7), 1-31. doi:10.18637/jss.v105.i07 https://doi.org/10.18637/jss.v105.i07.\nMissing-data patterns: A7 cheat sheet; Debugging Plots page\nRobin X, Turck N, Hainard A, Tiberti N, Lisacek F, Sanchez J, Müller M (2011). “pROC: an open-source package for R and S+ to analyze and compare ROC curves.” BMC Bioinformatics, 12, 77.\nROC curves and AUC: Regression workshop, Session 6; A8 cheat sheet\nFriedman J, Hastie T, Tibshirani R (2010). “Regularization Paths for Generalized Linear Models via Coordinate Descent.” Journal of Statistical Software, 33(1), 1-22. doi:10.18637/jss.v033.i01 https://doi.org/10.18637/jss.v033.i01.\nShrinkage (lasso, ridge): A8, Session 4\nTextor J, van der Zander B, Gilthorpe MS, Liśkiewicz M, Ellison GT (2016). “Robust causal inference using directed acyclic graphs: the R package ‘dagitty’.” International Journal of Epidemiology, 45(6), 1887-1894. doi:10.1093/ije/dyw341 https://doi.org/10.1093/ije/dyw341.\nDAGs and adjustment sets: A9, Session 1\nHo D, Imai K, King G, Stuart E (2011). “MatchIt: Nonparametric Preprocessing for Parametric Causal Inference.” Journal of Statistical Software, 42(8), 1-28. doi:10.18637/jss.v042.i08 https://doi.org/10.18637/jss.v042.i08.\nPropensity score matching: A9, Session 3\nGreifer N (2026). cobalt: Covariate Balance Tables and Plots. R package version 5.0.0, https://github.com/ngreifer/cobalt, https://ngreifer.github.io/cobalt/.\nBalance checks: A9 cheat sheet\nPebesma E, Bivand R (2023). Spatial Data Science: With applications in R. Chapman and Hall/CRC. doi:10.1201/9780429459016 https://doi.org/10.1201/9780429459016, https://r-spatial.org/book/.\nSpatial data: GIS track\nBivand R, Wong D (2018). “Comparing implementations of global and local indicators of spatial association.” TEST, 27(3), 716-748. doi:10.1007/s11749-018-0599-x https://doi.org/10.1007/s11749-018-0599-x.\nNeighbours, Moran’s I, LISA, Getis–Ord: GIS track\nBivand R, Millo G, Piras G (2021). “A Review of Software for Spatial Econometrics in R.” Mathematics, 9(11). doi:10.3390/math9111276 https://doi.org/10.3390/math9111276, https://www.mdpi.com/2227-7390/9/11/1276.\nSpatial regression: Spatial Regression and Residual Tests page\nFrench J (2026). smerc: Statistical Methods for Regional Counts. R package version 1.8.6.\nScan statistic: GIS cheat sheet; Geary’s C, Getis-Ord, … page"
-  },
-  {
-    "objectID": "contact.html",
-    "href": "contact.html",
-    "title": "Contact Us",
+    "objectID": "quarto_repro_w/reproducible_writing.html#reproducible-research-with-quarto",
+    "href": "quarto_repro_w/reproducible_writing.html#reproducible-research-with-quarto",
+    "title": "Reproducible Writing with Quarto",
     "section": "",
-    "text": "We welcome feedback, collaboration ideas, and questions about the workshop or its materials. Whether you’re an educator, learner, or curious explorer, feel free to reach out.\n\n\nDr. Rudresh Negi Assistant Professor, Community Medicine\nDr. Mukul Maheshwari\nAssistant Professor, Community Medicine\nEmail: ryan00700@gmail.com\nGitHub: github.com/SpaRroW410\n\n\n\n\n\nCompetency-based medical education\nTime trend analysis\nData visualization and analytics in R\nCurriculum design using Quarto\nFinancial modeling for health economics\nStrategic learning tools and gamified pedagogy\n\n\n\n\n\nIf you’re experiencing issues with the site or workshop materials, please include:\n\nYour R version and operating system\nA brief description of the error\nScreenshot or code snippet (if applicable)\n\nWe’ll do our best to respond promptly and help you troubleshoot.\n\n\n\n\nTo receive updates on new modules, public releases, or upcoming workshops, watch the GitHub repo or connect via email."
-  },
-  {
-    "objectID": "contact.html#get-in-touch",
-    "href": "contact.html#get-in-touch",
-    "title": "Contact Us",
-    "section": "",
-    "text": "We welcome feedback, collaboration ideas, and questions about the workshop or its materials. Whether you’re an educator, learner, or curious explorer, feel free to reach out.\n\n\nDr. Rudresh Negi Assistant Professor, Community Medicine\nDr. Mukul Maheshwari\nAssistant Professor, Community Medicine\nEmail: ryan00700@gmail.com\nGitHub: github.com/SpaRroW410\n\n\n\n\n\nCompetency-based medical education\nTime trend analysis\nData visualization and analytics in R\nCurriculum design using Quarto\nFinancial modeling for health economics\nStrategic learning tools and gamified pedagogy\n\n\n\n\n\nIf you’re experiencing issues with the site or workshop materials, please include:\n\nYour R version and operating system\nA brief description of the error\nScreenshot or code snippet (if applicable)\n\nWe’ll do our best to respond promptly and help you troubleshoot.\n\n\n\n\nTo receive updates on new modules, public releases, or upcoming workshops, watch the GitHub repo or connect via email."
-  },
-  {
-    "objectID": "index.html",
-    "href": "index.html",
-    "title": "Medical Statistics in R — Basic",
-    "section": "",
-    "text": "Opening the track home… continue."
-  },
-  {
-    "objectID": "welcome.html",
-    "href": "welcome.html",
-    "title": "Welcome",
-    "section": "",
-    "text": "🟢 Open Access\nBasic Track\nStep 1 of the self-study path. Start here if you are new to R: you will set up R, wrangle a dataset, draw your first plots, choose a statistical test and write a reproducible report."
-  },
-  {
-    "objectID": "welcome.html#self-study-plan",
-    "href": "welcome.html#self-study-plan",
-    "title": "Welcome",
-    "section": "🗓️ Self-study plan",
-    "text": "🗓️ Self-study plan\nWork through the steps in order. Tick a step when you have finished it; ticks are saved in this browser.\n\n\nSet up R and write your first lines\nGetting Started: install R and RStudio, objects, vectors and data frames.\nWrangle a dataset\nData Wrangling (Tidyverse), then Merging Datasets. Practise with the Practice Slides.\nDraw your first plots\nGrammar of Graphics, then copy and adapt examples from the Basic Plot Gallery.\nChoose and run a statistical test\nTest Selection Guide, then ggstatsplot — Intro to plot a test and its result together.\nMeet regression\nRegression Analysis: a first look. The Regression track covers it in depth.\nWrite it up\nQuarto Basics: turn your code and results into a report.\nCheck yourself and move on\nTake the Region 1 post-test in the game. At 70% or more, continue with the Moderate track (Step 2 on the main page)."
-  },
-  {
-    "objectID": "welcome.html#what-you-will-be-able-to-do",
-    "href": "welcome.html#what-you-will-be-able-to-do",
-    "title": "Welcome",
-    "section": "🎯 What you will be able to do",
-    "text": "🎯 What you will be able to do\n\nUse R to import, clean and reshape data\nBuild clear basic plots with ggplot2\nPick a suitable statistical test and read its output\nProduce a reproducible report with Quarto"
-  },
-  {
-    "objectID": "welcome.html#downloads",
-    "href": "welcome.html#downloads",
-    "title": "Welcome",
-    "section": "📥 Downloads",
-    "text": "📥 Downloads\n\nCheat sheets: RStudio IDE · Data import · Data transformation · Data visualization · R Markdown\nExample scripts: Intro · Data wrangling · Data visualization\nEverything else is on the Downloads page.\n\n\n💡 Tip: New to R? Do not skip Step 1. Everything later assumes it."
-  },
-  {
-    "objectID": "downloads.html",
-    "href": "downloads.html",
-    "title": "Downloads",
-    "section": "",
-    "text": "Below are the workshop downloads for cheat sheets, example scripts, and source files.\n\n\n\nData Import\nData Transformation\nData Visualization\nFactors\npurrr\nR Markdown\nRStudio IDE\nStrings\ntidyr\nTidyverse Cheat Sheet\n\n\n\n\n\nNCTOH Intro script\nNCTOH 2026 script\nData Analysis Abridged script\nData Wrangle script\nData Visualization script\n\n\n\n\n\nOpen the cheat sheets for quick reference on importing, transforming, and visualizing data in R.\nUse the workshop scripts as working examples or starting templates for your own analysis.\nSave the files locally and open them in RStudio for editing and practice."
-  },
-  {
-    "objectID": "downloads.html#cheat-sheets",
-    "href": "downloads.html#cheat-sheets",
-    "title": "Downloads",
-    "section": "",
-    "text": "Data Import\nData Transformation\nData Visualization\nFactors\npurrr\nR Markdown\nRStudio IDE\nStrings\ntidyr\nTidyverse Cheat Sheet"
-  },
-  {
-    "objectID": "downloads.html#workshop-scripts",
-    "href": "downloads.html#workshop-scripts",
-    "title": "Downloads",
-    "section": "",
-    "text": "NCTOH Intro script\nNCTOH 2026 script\nData Analysis Abridged script\nData Wrangle script\nData Visualization script"
-  },
-  {
-    "objectID": "downloads.html#how-to-use-these-files",
-    "href": "downloads.html#how-to-use-these-files",
-    "title": "Downloads",
-    "section": "",
-    "text": "Open the cheat sheets for quick reference on importing, transforming, and visualizing data in R.\nUse the workshop scripts as working examples or starting templates for your own analysis.\nSave the files locally and open them in RStudio for editing and practice."
-  },
-  {
-    "objectID": "data-visualization/ggplot_grammar.html",
-    "href": "data-visualization/ggplot_grammar.html",
-    "title": "Grammar of Graphics",
-    "section": "",
-    "text": "▸ Module 1\nIncludes: Foundations & Basic Geoms View Slide Deck →\n\n\n\n▸ Module 2\nIncludes: Aesthetics, Faceting & Themes View Slide Deck →\n\n\n\n▸ Module 3\nIncludes: Colors, Scales & Custom Themes View Slide Deck →\n\n\n\n▸ Module 4\nIncludes: Advanced Topics & Best Practices View Slide Deck →\nBy the end, you’ll master the Grammar of Graphics and create publication-ready visualizations"
-  },
-  {
-    "objectID": "plot-gallery/basic.html",
-    "href": "plot-gallery/basic.html",
-    "title": "Basic Plots",
-    "section": "",
-    "text": "Foundations of Plots View Slide Deck →\n\n\nExplore foundational plots grouped by data type and relationship\n\n\n\nIncludes: Bar chart, Pie chart, Donut chart, Stacked bar chart 🔗 View Slide Deck →\n\n\n\n\nIncludes: Histogram, Density plot, Scatter plot\n🔗 View Slide Deck →\n\n\n\n\nIncludes: Box plot, Grouped Bar, Stacked Bar plot 🔗 View Slide Deck →\n\n\n\n\nIncludes: Simple Line Chart, Multiple Line Chart (comparing groups), Line Chart with Points 🔗 View Slide Deck →"
-  },
-  {
-    "objectID": "plot-gallery/basic.html#basic-plot",
-    "href": "plot-gallery/basic.html#basic-plot",
-    "title": "Basic Plots",
-    "section": "",
-    "text": "Explore foundational plots grouped by data type and relationship\n\n\n\nIncludes: Bar chart, Pie chart, Donut chart, Stacked bar chart 🔗 View Slide Deck →\n\n\n\n\nIncludes: Histogram, Density plot, Scatter plot\n🔗 View Slide Deck →\n\n\n\n\nIncludes: Box plot, Grouped Bar, Stacked Bar plot 🔗 View Slide Deck →\n\n\n\n\nIncludes: Simple Line Chart, Multiple Line Chart (comparing groups), Line Chart with Points 🔗 View Slide Deck →"
+    "text": "Quarto enables reproducible research by combining code, text, and output in a single document.\n\n\n\n\n\nThe mean age is NA years.\n\n\n\n\nggplot(gtsummary::trial, aes(x = age)) +\n  geom_histogram(binwidth = 5, fill = \"blue\", alpha = 0.7) +\n  theme_minimal()\n\nWarning: Removed 11 rows containing non-finite outside the scale range\n(`stat_bin()`).\n\n\n\n\n\n\n\n\nFigure 1: Distribution of Age\n\n\n\n\n\n\n\n\n\ndata_1 %&gt;% \n  summarise(\n    Mean_Age = mean(Age),\n    SD_Age = sd(Age),\n    Mean_SBP = mean(SysBP_0m),\n    SD_SBP = sd(SysBP_0m)\n  ) %&gt;% \n  knitr::kable()\n\n\n\nTable 1: Summary Statistics\n\n\n\n\n\n\nMean_Age\nSD_Age\nMean_SBP\nSD_SBP\n\n\n\n\n49.745\n17.71466\n135.08\n13.58256\n\n\n\n\n\n\n\n\n\n\n\nQuarto supports citations using BibTeX or DOI."
   },
   {
     "objectID": "r-foundations/data-wrangling.html#workshop-overview",
@@ -931,6 +1050,13 @@
     "text": "Mutate: Using across()\n\nQuestion: Calculate mean for all BP measurements\n\n\n\n\nShow the code\nbp_summary &lt;- bp_clean |&gt; \n  summarise(\n    across(\n      contains(\"bp_\"),\n      ~mean(., na.rm = TRUE),\n      .names = \"mean_{.col}\"\n    )\n  )\n\n\n\n\n\n\nShow the code\nbp_summary\n\n\n#&gt; # A tibble: 1 × 6\n#&gt;   mean_sys_bp_0m mean_dia_bp_0m mean_sys_bp_3m mean_sys_bp_6m mean_dia_bp_3m\n#&gt;            &lt;dbl&gt;          &lt;dbl&gt;          &lt;dbl&gt;          &lt;dbl&gt;          &lt;dbl&gt;\n#&gt; 1           135.           85.0           132.           130.           83.5\n#&gt; # ℹ 1 more variable: mean_dia_bp_6m &lt;dbl&gt;"
   },
   {
+    "objectID": "r-foundations/data-wrangling.html#group_by-summarise",
+    "href": "r-foundations/data-wrangling.html#group_by-summarise",
+    "title": "Data Wrangling in R",
+    "section": "group_by() + summarise()",
+    "text": "group_by() + summarise()\n\nQuestion: How many patients are there in each gender group, and what is their mean baseline systolic pressure?\n\n\n\n\nShow the code\nbp_clean |&gt;\n  group_by(gender) |&gt;\n  summarise(\n    n = n(),\n    mean_sbp = round(mean(sys_bp_0m, na.rm = TRUE), 1)\n  )\n\n\n#&gt; # A tibble: 3 × 3\n#&gt;   gender     n mean_sbp\n#&gt;   &lt;chr&gt;  &lt;int&gt;    &lt;dbl&gt;\n#&gt; 1 Female    93     135.\n#&gt; 2 Male      99     136.\n#&gt; 3 Other      8     133\n\n\n\n\n\ngroup_by() splits the rows into groups; summarise() returns one row per group\nn() counts the rows in each group; na.rm = TRUE drops missing values for the mean\nTo only count: count(gender) is a shortcut for group_by(gender) |&gt; summarise(n = n())"
+  },
+  {
     "objectID": "r-foundations/data-wrangling.html#lubridate-package",
     "href": "r-foundations/data-wrangling.html#lubridate-package",
     "title": "Data Wrangling in R",
@@ -970,7 +1096,7 @@
     "href": "r-foundations/data-wrangling.html#calculate-time-intervals",
     "title": "Data Wrangling in R",
     "section": "Calculate Time Intervals",
-    "text": "Calculate Time Intervals\n\nQuestion: How many days since baseline for each patient?\n\n\n\n\nShow the code\nbp_clean |&gt; \n  mutate(\n    today_date = today(),\n    days_since_baseline = today() - baseline_date,\n    weeks_since_baseline = as.numeric(days_since_baseline) / 7\n  ) |&gt; \n  select(patient_id, baseline_date, days_since_baseline, weeks_since_baseline)\n\n\n#&gt; # A tibble: 200 × 4\n#&gt;    patient_id baseline_date       days_since_baseline weeks_since_baseline\n#&gt;         &lt;dbl&gt; &lt;dttm&gt;              &lt;dttm&gt;                             &lt;dbl&gt;\n#&gt;  1          1 2025-05-03 13:06:39 1914-08-31 16:39:38          -249465260.\n#&gt;  2          2 2025-04-15 10:45:27 1914-09-18 19:00:50          -249241879.\n#&gt;  3          3 2025-06-14 07:24:46 1914-07-20 22:21:31          -249980730.\n#&gt;  4          4 2025-02-02 10:10:45 1914-11-29 19:35:32          -248352895.\n#&gt;  5          5 2025-04-17 10:41:06 1914-09-16 19:05:11          -249266527 \n#&gt;  6          6 2025-05-30 10:58:02 1914-08-04 18:48:15          -249797415 \n#&gt;  7          7 2025-06-21 07:35:32 1914-07-13 22:10:45          -250067222.\n#&gt;  8          8 2025-05-11 05:45:48 1914-08-24 00:00:29          -249560224.\n#&gt;  9          9 2025-05-19 08:17:50 1914-08-15 21:28:27          -249660270.\n#&gt; 10         10 2025-03-21 03:56:29 1914-10-14 01:49:48          -248929802.\n#&gt; # ℹ 190 more rows"
+    "text": "Calculate Time Intervals\n\nQuestion: How many days since baseline for each patient?\n\n\n\n\nShow the code\nbp_clean |&gt; \n  mutate(\n    today_date = today(),\n    days_since_baseline = today() - baseline_date,\n    weeks_since_baseline = as.numeric(days_since_baseline) / 7\n  ) |&gt; \n  select(patient_id, baseline_date, days_since_baseline, weeks_since_baseline)\n\n\n#&gt; # A tibble: 200 × 4\n#&gt;    patient_id baseline_date       days_since_baseline weeks_since_baseline\n#&gt;         &lt;dbl&gt; &lt;dttm&gt;              &lt;dttm&gt;                             &lt;dbl&gt;\n#&gt;  1          1 2025-05-03 13:06:39 1914-08-31 16:39:48          -249465259.\n#&gt;  2          2 2025-04-15 10:45:27 1914-09-18 19:01:00          -249241877.\n#&gt;  3          3 2025-06-14 07:24:46 1914-07-20 22:21:41          -249980728.\n#&gt;  4          4 2025-02-02 10:10:45 1914-11-29 19:35:42          -248352894 \n#&gt;  5          5 2025-04-17 10:41:06 1914-09-16 19:05:21          -249266526.\n#&gt;  6          6 2025-05-30 10:58:02 1914-08-04 18:48:25          -249797414.\n#&gt;  7          7 2025-06-21 07:35:32 1914-07-13 22:10:55          -250067221.\n#&gt;  8          8 2025-05-11 05:45:48 1914-08-24 00:00:39          -249560223 \n#&gt;  9          9 2025-05-19 08:17:50 1914-08-15 21:28:37          -249660269 \n#&gt; 10         10 2025-03-21 03:56:29 1914-10-14 01:49:58          -248929800.\n#&gt; # ℹ 190 more rows"
   },
   {
     "objectID": "r-foundations/data-wrangling.html#adding-time-periods",
@@ -1253,6 +1379,48 @@
     "text": "Best Practices Summary\n\nUse consistent naming conventions (snake_case)\nClean names early with janitor::clean_names()\nPipe operations for readable code\nCheck your data at each step\nDocument your code with comments\nSave intermediate results when needed\nTest with small samples first"
   },
   {
+    "objectID": "r-foundations/data-wrangling.html#check-yourself-15",
+    "href": "r-foundations/data-wrangling.html#check-yourself-15",
+    "title": "Data Wrangling in R",
+    "section": "Check yourself (1/5)",
+    "text": "Check yourself (1/5)\n\nYou want to keep only the adults aged 60 or older. Which verb, and what does it keep?\n\nselect(), which keeps the columns that you name\nfilter(), which keeps the rows that meet a condition\nmutate(), which keeps rows after adding a column\narrange(), which keeps the rows in a new order"
+  },
+  {
+    "objectID": "r-foundations/data-wrangling.html#check-yourself-25",
+    "href": "r-foundations/data-wrangling.html#check-yourself-25",
+    "title": "Data Wrangling in R",
+    "section": "Check yourself (2/5)",
+    "text": "Check yourself (2/5)\n\nfilter(age &gt;= 60 | sbp &gt;= 140) is compared with filter(age &gt;= 60 & sbp &gt;= 140). Which statement is right?\n\nThe | version returns the same adults as the & version\nThe & version returns adults who meet both conditions\nThe | version returns adults who meet both conditions\nThe & version returns adults who meet either condition"
+  },
+  {
+    "objectID": "r-foundations/data-wrangling.html#check-yourself-35",
+    "href": "r-foundations/data-wrangling.html#check-yourself-35",
+    "title": "Data Wrangling in R",
+    "section": "Check yourself (3/5)",
+    "text": "Check yourself (3/5)\n\nIn case_when(), why does the line for a missing BMI come first?\n\nIt is the only condition that can be written with is.na()\nThe first true condition wins, so NA must be caught before TRUE\nR reads the lines of case_when() from the last line to the first\nMissing values would otherwise make the whole column disappear"
+  },
+  {
+    "objectID": "r-foundations/data-wrangling.html#check-yourself-45",
+    "href": "r-foundations/data-wrangling.html#check-yourself-45",
+    "title": "Data Wrangling in R",
+    "section": "Check yourself (4/5)",
+    "text": "Check yourself (4/5)\n\nbp_clean |&gt; group_by(gender) |&gt; summarise(n = n()) returns how many rows?\n\nOne row for every patient in the study\nOne row for each gender group in the data\nOne row only, with the overall total\nOne row for each column in the table"
+  },
+  {
+    "objectID": "r-foundations/data-wrangling.html#check-yourself-55",
+    "href": "r-foundations/data-wrangling.html#check-yourself-55",
+    "title": "Data Wrangling in R",
+    "section": "Check yourself (5/5)",
+    "text": "Check yourself (5/5)\n\nIn a 0/1 variable such as htn, what does mean(htn) give you? (one word: the proportion of 1s, or the …)"
+  },
+  {
+    "objectID": "r-foundations/data-wrangling.html#score-and-practice-lab",
+    "href": "r-foundations/data-wrangling.html#score-and-practice-lab",
+    "title": "Data Wrangling in R",
+    "section": "Score and practice lab",
+    "text": "Score and practice lab\nYour score: \nLab 2 · Tidy Tavern (about 30 minutes): filter, select, mutate with case_when, group_by + summarise, missing values and a full pipeline. Download lab2_tidy_tavern.R and ncd_round1.csv, put the file in the data/ folder of an RStudio project and replace each ___. The Region 1 world Tidy Tavern in the game practises the same skills."
+  },
+  {
     "objectID": "r-foundations/data-wrangling.html#resources-references",
     "href": "r-foundations/data-wrangling.html#resources-references",
     "title": "Data Wrangling in R",
@@ -1379,6 +1547,20 @@
     "text": "Factor levels and the reference level\n\n\nShow the code\nres &lt;- factor(c(\"Urban\", \"Rural\", \"Urban\"))\nlevels(res)        # sorted alphabetically by default: \"Rural\" \"Urban\"\n\n\n[1] \"Rural\" \"Urban\"\n\n\n\nUnless you set levels = yourself, R sorts levels alphabetically; the first level is the reference in models\nChoose it deliberately: factor(x, levels = c(\"Urban\", \"Rural\"))\nText in quotes is a character, not a number: mean(c(\"45\", \"52\")) fails. Convert with as.numeric()"
   },
   {
+    "objectID": "r-foundations/getting-started.html#read-a-data-file-and-look-at-it",
+    "href": "r-foundations/getting-started.html#read-a-data-file-and-look-at-it",
+    "title": "Introduction to R",
+    "section": "Read a data file and look at it",
+    "text": "Read a data file and look at it\n\n\nShow the code\nlibrary(readr)\nncd &lt;- read_csv(\"data/ncd_round1.csv\")   # relative to the project folder\ndim(ncd)            # rows and columns\nhead(ncd, 3)        # the first rows\nstr(ncd)            # each column's name and type\nsummary(ncd$sbp)    # a quick summary of one column\n\n\n\nLook before you analyse: how many rows and columns, which types, how many missing values\nText columns (chr) that are really categories become factors before you model them"
+  },
+  {
+    "objectID": "r-foundations/getting-started.html#what-that-looks-like",
+    "href": "r-foundations/getting-started.html#what-that-looks-like",
+    "title": "Introduction to R",
+    "section": "What that looks like",
+    "text": "What that looks like\n\n\n[1] 300  15\n\n\n# A tibble: 3 × 5\n     id   age sex      bmi   sbp\n  &lt;dbl&gt; &lt;dbl&gt; &lt;chr&gt;  &lt;dbl&gt; &lt;dbl&gt;\n1     1    42 Female  26.3   131\n2     2    52 Female  21.7   135\n3     3    46 Male    17.4   127\n\n\n   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n     96     122     132     133     142     183"
+  },
+  {
     "objectID": "r-foundations/getting-started.html#missing-values-spread",
     "href": "r-foundations/getting-started.html#missing-values-spread",
     "title": "Introduction to R",
@@ -1419,6 +1601,48 @@
     "title": "Introduction to R",
     "section": "Installation",
     "text": "Installation\n\nInstall a single package:\n\n\n\nShow the code\ninstall.packages(\"dplyr\")\n\n\n\nInstall several packages:\n\n\n\nShow the code\ninstall.packages(c(\"tidyverse\", \"ggplot2\", \"readxl\"))\n\n\n\nUse pacman to install and load packages automatically:\n\n\n\nShow the code\nif (!require(\"pacman\")) install.packages(\"pacman\")\npacman::p_load(tidyverse, ggplot2, readxl, gtsummary, ggstatsplot, flextable)\n\n\n\npacman::p_load() installs missing packages and loads them in one command."
+  },
+  {
+    "objectID": "r-foundations/getting-started.html#check-yourself-15",
+    "href": "r-foundations/getting-started.html#check-yourself-15",
+    "title": "Introduction to R",
+    "section": "Check yourself (1/5)",
+    "text": "Check yourself (1/5)\n\nWhy is an RStudio Project with relative paths better than setwd(“C:/Users/Asha/Desktop”)?\n\nThe script runs on any computer with the folder\nA project makes R run faster than a script does\nsetwd() can only be used once per working day\nA project saves the output of every earlier session"
+  },
+  {
+    "objectID": "r-foundations/getting-started.html#check-yourself-25",
+    "href": "r-foundations/getting-started.html#check-yourself-25",
+    "title": "Introduction to R",
+    "section": "Check yourself (2/5)",
+    "text": "Check yourself (2/5)\n\nmean(c(“45”, “52”)) fails. What is wrong, and what fixes it?\n\nQuotes make them text: use as.numeric()\nThe mean needs at least three values to be calculated\nThe vector is too short and has to be a factor\nDecimal points are missing and need adding first"
+  },
+  {
+    "objectID": "r-foundations/getting-started.html#check-yourself-35",
+    "href": "r-foundations/getting-started.html#check-yourself-35",
+    "title": "Introduction to R",
+    "section": "Check yourself (3/5)",
+    "text": "Check yourself (3/5)\n\nres &lt;- factor(c(“Urban”, “Rural”, “Urban”)). Which level is the reference level that a model would use? (one word)"
+  },
+  {
+    "objectID": "r-foundations/getting-started.html#check-yourself-45",
+    "href": "r-foundations/getting-started.html#check-yourself-45",
+    "title": "Introduction to R",
+    "section": "Check yourself (4/5)",
+    "text": "Check yourself (4/5)\n\nwt &lt;- c(60, 72, NA, 58). What does mean(wt) return, and how do you get the mean of the three known values?\n\nNA; add na.rm = TRUE and report the dropped value\n63.33; R skips the missing value without being asked\nNA; replace the missing value with 0 before the mean\nAn error; remove the whole vector and enter it again"
+  },
+  {
+    "objectID": "r-foundations/getting-started.html#check-yourself-55",
+    "href": "r-foundations/getting-started.html#check-yourself-55",
+    "title": "Introduction to R",
+    "section": "Check yourself (5/5)",
+    "text": "Check yourself (5/5)\n\nYou installed a package last week. What must you do at the start of each new R session to use it?\n\nInstall it again with install.packages()\nLoad it with library() before using its functions\nNothing, because installed packages load themselves\nRestart RStudio until the package is found again"
+  },
+  {
+    "objectID": "r-foundations/getting-started.html#score-and-practice-lab",
+    "href": "r-foundations/getting-started.html#score-and-practice-lab",
+    "title": "Introduction to R",
+    "section": "Score and practice lab",
+    "text": "Score and practice lab\nYour score: \nLab 1 · Your First Script (about 25 minutes): vectors and types, factors and reference levels, missing values, reading and inspecting a data file. Download lab1_first_script.R and ncd_round1.csv, make an RStudio project with a data/ folder, and replace each ___. The Region 1 world Your First Script in the game practises the same skills."
   },
   {
     "objectID": "statistical-analysis/regression.html",

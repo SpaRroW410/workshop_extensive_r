@@ -1,3 +1,54 @@
+# Night notes — U1: Basic track to standard (2026-11-30)
+
+Branch `claude/eager-newton-ai0u3z` (restarted from `main` after PR #9). Plan: `MODULES_PLAN.md` phase U1 (decided 2026-11-20: "next phase starts from Basic").
+Nothing here needed a decision from you, so I carried on; the points to look at are under "Questions".
+
+## ❓ Questions for you (none blocks anything)
+
+1. **Basic quizzes and labs use the Region 1 practice files** (`ncd_round1.csv`, `villages.csv`, `bp_followup.csv`): the same data as the game, so a
+   learner meets one dataset everywhere. Happy with that, or should Basic use the Statistical Analysis dataset (`prac_modded.xlsx`)?
+2. **"Practice Slides" (`data_wrangling_prac_s`) ends with an "Instructor Key" slide**, i.e. the answers are public and free. I left it alone;
+   tell me if it should go behind the facilitator pack.
+3. **The Basic cheat sheet is in the Basic site only** (Moderate buyers reach it there): the paywall test forbids a page sold in Moderate and free in Basic.
+
+## ✅ Finished (committed and pushed; tests below)
+
+| Session (game world) | Page | Quiz | Lab (facilitator answers from real output) |
+|---|---|---|---|
+| 1 Your First Script | Introduction to R | 5 | Lab 1: vectors, types, factors, `NA`, reading and inspecting a file |
+| 2 Tidy Tavern | Data Wrangling in R | 5 | Lab 2: filter, select, mutate/case_when, group_by + summarise, a full pipeline |
+| 3 Join Junction | Merging Datasets | 5 | Lab 3: bind_rows, key check, left_join, audit the merge |
+| 4 First Plots | Grammar of Graphics | 5 | Lab 4: histogram, bar, box, scatter, labels, facets |
+| 5 Which Test? | Test Selection Guide | 5 | Lab 5: choose the test, t-test, chi-square, paired t, Wilcoxon, read p-values |
+
+Plus a **Basic cheat sheet** (`r-foundations/basic-cheatsheet.qmd`, prints on exactly 2 A4 pages), `basic-labs/` (solutions are the source;
+`Rscript basic-labs/build_labs.R` makes the student labs), the quiz engine in root `assets/` (kept in sync with the master), the lab data files
+published in every track, and CI steps for the Basic quiz lint and the lab sync.
+
+**Content gaps I filled** (the rule: the labs and the game only test what the pages teach): *Introduction to R* had no "read a data file and look at it";
+*Data Wrangling* had no `group_by()` + `summarise()` slide; *Grammar of Graphics* was a list of links, now with a worked example and a which-plot table.
+
+Tests: quiz browser test `node basic-labs/tests/quiz_pages.js` 10/10 (5 pages × Basic and Moderate); all 5 labs' solutions run
+(`Rscript basic-labs/run_solutions.R`); quiz lint 0 hard failures in all 12 workshops and the 5 pages; cheat sheet = 2 pages; cloud unit tests 50,
+site e2e 11/11, sync e2e 10/10, custom-deck e2e 13/13; profiles, quiz assets, labs and slide IDs checked.
+
+## ⚠️ What broke on the way (fixed), and what is not done
+
+- **The quiz linter had been skipping pages** whose quiz chunk loaded the helper itself (it reported "0 questions"). Those pages now load it in a hidden chunk;
+  on the real check, 6 questions needed rebalancing (the correct answer was the longest option).
+- **Paywall test caught me**: I first put the cheat sheet in the Moderate menu too; a Moderate page may not also be free in Basic. Fixed.
+- **Lab 1 only runs from a project folder** (by design: it teaches project-relative paths); Labs 2–5 find `data/` from a subfolder as well.
+- Not done: U2 (Moderate to standard, incl. splitting `data-wrangling.qmd`, 2,266 lines); the lab for Session 2 uses the survey, not the deck's own
+  blood-pressure file; no learner has tried the labs yet (U4).
+
+## ☕ Start here (about 10 minutes)
+
+1. Open `docs/basic/r-foundations/merging_dataset.html` → scroll to **Check yourself**, answer, watch the score; open **Practice lab**, download `lab3_join_junction.R`.
+2. Open `basic-labs/solutions/lab5_which_test_solution.R` and read the `#%` lines: those are the facilitator answers, all from real output.
+3. Open `r-foundations/basic-cheatsheet.html` and print preview: two pages.
+
+---
+
 # Night notes — custom decks, notes, own slides, runnable code (2026-11-27/28)
 
 Branch `claude/eager-newton-ai0u3z` (from `main` after PR #8). Plan: [`CUSTOM_DECKS_PLAN.md`](CUSTOM_DECKS_PLAN.md);

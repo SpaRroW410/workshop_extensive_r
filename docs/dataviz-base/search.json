@@ -1166,7 +1166,35 @@
     "href": "data-visualization/ggplot_grammar.html",
     "title": "Grammar of Graphics",
     "section": "",
-    "text": "▸ Module 1\nIncludes: Foundations & Basic Geoms View Slide Deck →\n\n\n\n▸ Module 2\nIncludes: Aesthetics, Faceting & Themes View Slide Deck →\n\n\n\n▸ Module 3\nIncludes: Colors, Scales & Custom Themes View Slide Deck →\n\n\n\n▸ Module 4\nIncludes: Advanced Topics & Best Practices View Slide Deck →\nBy the end, you’ll master the Grammar of Graphics and create publication-ready visualizations"
+    "text": "Includes: Foundations & Basic Geoms View Slide Deck →"
+  },
+  {
+    "objectID": "data-visualization/ggplot_grammar.html#grammar-in-one-minute",
+    "href": "data-visualization/ggplot_grammar.html#grammar-in-one-minute",
+    "title": "Grammar of Graphics",
+    "section": "The grammar in one minute",
+    "text": "The grammar in one minute\nA ggplot is built in layers: data + aesthetic mappings (aes(): which variable goes to x, y, colour) + a geom (the marks), then labels, facets and a theme. Each + adds one layer.\n\nlibrary(ggplot2)\nncd &lt;- readr::read_csv(\"../data/ncd_round1.csv\", show_col_types = FALSE)\n\nggplot(ncd, aes(x = bmi, y = waist, colour = sex)) +   # data + mappings\n  geom_point(alpha = 0.6) +                            # the marks\n  labs(x = \"BMI (kg/m²)\", y = \"Waist (cm)\") +          # labels with units\n  facet_wrap(~ residence)                              # one panel per residence\n\nWarning: Removed 6 rows containing missing values or values outside the scale range\n(`geom_point()`)."
+  },
+  {
+    "objectID": "data-visualization/ggplot_grammar.html#which-plot",
+    "href": "data-visualization/ggplot_grammar.html#which-plot",
+    "title": "Grammar of Graphics",
+    "section": "Which plot for which data?",
+    "text": "Which plot for which data?\n\n\n\n\n\n\n\n\nYou want to show\nPlot\nggplot2\n\n\n\n\nThe shape of one continuous variable\nhistogram\ngeom_histogram()\n\n\nCounts of one categorical variable\nbar chart\ngeom_bar()\n\n\nA continuous variable by a category\nbox plot\ngeom_boxplot()\n\n\nTwo continuous variables\nscatter plot\ngeom_point()"
+  },
+  {
+    "objectID": "data-visualization/ggplot_grammar.html#check-yourself",
+    "href": "data-visualization/ggplot_grammar.html#check-yourself",
+    "title": "Grammar of Graphics",
+    "section": "Check yourself",
+    "text": "Check yourself\n\nYou want to see the shape of the systolic pressure of 300 adults. Which plot?\n\nA bar chart of the pressures\nA box plot of the two sexes\nA histogram of the pressures\nA scatter plot of age and pressure\n\n\n\nIn ggplot(ncd, aes(x = bmi, y = waist)) + geom_point(), what does aes() do?\n\nIt chooses the colour of the points on the plot\nIt maps variables to the x and y positions\nIt draws the points that make up the plot\nIt sets the theme and the labels of the axes\n\n\n\nWhat does facet_wrap(~ residence) do?\n\nIt joins urban and rural adults into a single panel\nIt colours the points by residence in one panel\nIt splits the plot into a panel per residence\nIt removes adults with a missing residence value\n\n\n\nggplot warns: Removed 6 rows containing missing values. What does it mean?\n\nSix points were left out because a value is missing\nSix points were hidden because they are outliers\nSix rows of the data file have been deleted for good\nSix points were drawn twice by mistake on the plot\n\n\n\nA box plot shows the median as a line inside the box. The box itself covers the middle ____ percent of the data. (a number)\n\nScore:"
+  },
+  {
+    "objectID": "data-visualization/ggplot_grammar.html#practice-lab",
+    "href": "data-visualization/ggplot_grammar.html#practice-lab",
+    "title": "Grammar of Graphics",
+    "section": "Practice lab",
+    "text": "Practice lab\nLab 4 · First Plots (about 30 minutes): a histogram, a bar chart, a box plot and a scatter plot of the survey data, then labels, a theme and facets. Download lab4_first_plots.R and ncd_round1.csv, put the file in the data/ folder of an RStudio project and replace each ___. The Region 1 world First Plots in the game practises the same skills."
   },
   {
     "objectID": "data-visualization/gram_ggplot/module_2_aesthetics_faceting_themes.html#module-2-overview",
