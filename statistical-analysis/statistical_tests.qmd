@@ -6,6 +6,7 @@ format:
     theme: cosmo
     toc: true
     lightbox: auto
+    include-after-body: ../assets/basic-quiz-include.html
 ---
 
 ::: {when-level="basic"}
@@ -151,3 +152,50 @@ p.adjust(p, method = "fdr")            # controls the proportion of false discov
 A p-value says whether the data are compatible with no difference; it does not say **how big**. Report the **difference (or ratio) with its 95% CI**, for example "mean SBP was 4.4 mmHg higher in users (95% CI 1.6 to 7.1)".
 
 :::
+
+```{r}
+#| include: false
+source("../assets/quiz.R")
+```
+
+## Check yourself {#check-yourself}
+
+```{r}
+#| echo: false
+#| output: asis
+quiz_mcq("t1", "Is mean systolic pressure different in women and men? Which test fits the question?",
+         c("A paired t-test, because there are two groups",
+           "A chi-square test on the two sexes",
+           "A Welch two-sample t-test on the groups",
+           "A correlation between sex and pressure"), answer = 3,
+         explain = "A continuous outcome in two independent groups: a two-sample (Welch) t-test. Paired tests need the same people twice; chi-square needs two categorical variables.")
+quiz_mcq("t2", "t.test(sbp ~ tobacco) gives a 95% CI for the difference of -10.1 to -1.9 (No minus Yes). What does it show?",
+         c("Non-users are higher, by about 2 to 10 mmHg",
+           "Tobacco users are higher, by about 2 to 10 mmHg",
+           "The two groups have the same mean pressure overall",
+           "The test failed because both limits are negative"), answer = 2,
+         explain = "R subtracts the second group from the first (No minus Yes). A negative difference means the first group is lower, so tobacco users are higher by about 2 to 10 mmHg. The interval excludes 0.")
+quiz_mcq("t3", "A comparison gives p = 0.38. What is the right way to report it?",
+         c("No evidence of a difference, which is not proof of none",
+           "The groups are the same, because the p-value is large",
+           "There is a 38% probability that the null hypothesis is true",
+           "The study failed and the result should not be reported"), answer = 1,
+         explain = "A large p-value is weak evidence against no difference. It is not proof of equality, and it is not the probability that the null hypothesis is true. Report the estimate with its confidence interval.")
+quiz_mcq("t4", "The same 60 patients had their blood pressure measured at baseline and at follow-up. Which test?",
+         c("An independent two-sample t-test on the two columns",
+           "A chi-square test on the baseline and follow-up",
+           "A paired t-test on each patient's two values",
+           "A one-way ANOVA with three or more groups"), answer = 3,
+         explain = "Same people measured twice: a paired t-test (t.test(..., paired = TRUE)), or the signed-rank test if the differences are skewed.")
+quiz_fill("t5", "In a 2 x 2 table, one expected count is 3. Instead of chi-square you use ____'s exact test. (one word)",
+          accept = c("Fisher", "Fishers", "Fisher's", "fisher.test"),
+          explain = "When expected counts are small (below about 5), chi-square is unreliable: use Fisher's exact test, fisher.test(tab).")
+```
+
+**Score:** <span class="quiz-score"></span>
+
+## Practice lab {#practice-lab}
+
+**Lab 5 · Which Test?** (about 35 minutes): choose the test for four questions, then run and read a t-test, a chi-square test, a paired t-test and a Wilcoxon test.
+Download [lab5_which_test.R](../basic-labs/labs/lab5_which_test.R) and the data ([ncd_round1.csv](../data/ncd_round1.csv), [bp_followup.csv](../data/bp_followup.csv)), put the files in the `data/` folder of an RStudio project and replace each `___`.
+The Region 1 world *Which Test?* in the game practises the same skills. The next step is the **Statistical Analysis** track, which adds assumption checks and interpretation for each test.

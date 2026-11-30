@@ -7,7 +7,9 @@ format:
   revealjs:
     theme: serif
     css: ../assets/theme_webp.css
-    include-after-body: footer.html
+    include-after-body:
+      - footer.html
+      - ../assets/basic-quiz-include.html
     slide-number: true
     navigation-mode: linear
     code-copy: true
@@ -1366,6 +1368,35 @@ bp_summary
 :::
 
 
+# Summarise by group: group_by() and summarise()
+
+---
+
+## `group_by()` + `summarise()`
+
+::: {.fragment fragment-index=1}
+**Question**: How many patients are there in each gender group, and what is their mean baseline systolic pressure?
+:::
+
+::: {.fragment fragment-index=2}
+```{r}
+bp_clean |>
+  group_by(gender) |>
+  summarise(
+    n = n(),
+    mean_sbp = round(mean(sys_bp_0m, na.rm = TRUE), 1)
+  )
+```
+:::
+
+::: {.fragment fragment-index=3}
+- `group_by()` splits the rows into groups; `summarise()` returns **one row per group**
+- `n()` counts the rows in each group; `na.rm = TRUE` drops missing values for the mean
+- To only count: `count(gender)` is a shortcut for `group_by(gender) |> summarise(n = n())`
+:::
+
+---
+
 # Working with Dates: lubridate
 
 ---
@@ -2235,6 +2266,83 @@ bp_clean |>
 - **Save** intermediate results when needed
 - **Test** with small samples first
 :::
+
+---
+
+```{r}
+#| include: false
+source("../assets/quiz.R")
+```
+
+## Check yourself (1/5) {.smaller}
+
+```{r}
+#| echo: false
+#| output: asis
+quiz_mcq("w1", "You want to keep only the adults aged 60 or older. Which verb, and what does it keep?",
+         c("select(), which keeps the columns that you name",
+           "filter(), keeping rows that meet a condition",
+           "mutate(), which keeps rows after adding a column",
+           "arrange(), which keeps the rows in a new order"), answer = 2,
+         explain = "filter() keeps ROWS that meet a condition (age >= 60). select() keeps COLUMNS; mutate() adds columns; arrange() only reorders.")
+```
+
+## Check yourself (2/5) {.smaller}
+
+```{r}
+#| echo: false
+#| output: asis
+quiz_mcq("w2", "filter(age >= 60 | sbp >= 140) is compared with filter(age >= 60 & sbp >= 140). Which statement is right?",
+         c("The | version returns the same adults as the & version",
+           "The & version returns adults who meet both conditions",
+           "The | version returns adults who meet both conditions",
+           "The & version returns adults who meet either condition"), answer = 2,
+         explain = "& means AND: both conditions. | means OR: either condition, so it keeps a larger group.")
+```
+
+## Check yourself (3/5) {.smaller}
+
+```{r}
+#| echo: false
+#| output: asis
+quiz_mcq("w3", "In case_when(), why does the line for a missing BMI come first?",
+         c("It is the only condition that can be written with is.na()",
+           "The first true condition wins, so NA must be caught before TRUE",
+           "R reads the lines of case_when() from the last line to the first",
+           "Missing values would otherwise make the whole column disappear"), answer = 2,
+         explain = "case_when() stops at the first condition that is true. A missing BMI fails every comparison and would fall through to TRUE, so it would be labelled with the last category.")
+```
+
+## Check yourself (4/5) {.smaller}
+
+```{r}
+#| echo: false
+#| output: asis
+quiz_mcq("w4", "bp_clean |> group_by(gender) |> summarise(n = n()) returns how many rows?",
+         c("One row for every patient in the study",
+           "One row for each gender group",
+           "A single row with the overall total",
+           "One row for each column in the table"), answer = 2,
+         explain = "summarise() collapses each group to one row. With three gender groups the result has three rows.")
+```
+
+## Check yourself (5/5) {.smaller}
+
+```{r}
+#| echo: false
+#| output: asis
+quiz_fill("w5", "In a 0/1 variable such as htn, what does mean(htn) give you? (one word: the proportion of 1s, or the ...)",
+          accept = c("proportion", "percentage", "share"),
+          explain = "The mean of a 0/1 variable is the proportion of 1s. Multiply by 100 for a percentage: round(100 * mean(htn), 1).")
+```
+
+## Score and practice lab
+
+**Your score: <span class="quiz-score"></span>**
+
+**Lab 2 · Tidy Tavern** (about 30 minutes): filter, select, mutate with case_when, group_by + summarise, missing values and a full pipeline.
+Download [lab2_tidy_tavern.R](../basic-labs/labs/lab2_tidy_tavern.R) and [ncd_round1.csv](../data/ncd_round1.csv), put the file in the `data/` folder of an RStudio project and replace each `___`.
+The Region 1 world *Tidy Tavern* in the game practises the same skills.
 
 ---
 

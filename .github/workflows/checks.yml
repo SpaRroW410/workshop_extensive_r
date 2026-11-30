@@ -28,10 +28,15 @@ jobs:
             Rscript regression-workshop/lint_quizzes.R "$d"/s*.qmd | tee /tmp/lint.txt
             grep -q "^0 hard failures" /tmp/lint.txt
           done
+      - name: Quiz quality gate (Basic track pages)
+        run: |
+          Rscript regression-workshop/lint_quizzes.R r-foundations/getting-started.qmd r-foundations/data-wrangling.qmd \
+            r-foundations/merging_dataset.qmd data-visualization/ggplot_grammar.qmd statistical-analysis/statistical_tests.qmd | tee /tmp/lint.txt
+          grep -q "^0 hard failures" /tmp/lint.txt
       - name: Student labs are in sync with the solutions
         run: |
-          for d in *-workshop; do Rscript "$d/build_labs.R" > /dev/null; done
-          git diff --exit-code -- '*-workshop/labs'
+          for d in *-workshop basic-labs; do Rscript "$d/build_labs.R" > /dev/null; done
+          git diff --exit-code -- '*-workshop/labs' basic-labs/labs
       - name: Game item bank
         run: node dungeons/tests/lint_bank.js --strict
   cloud:
