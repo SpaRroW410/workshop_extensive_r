@@ -6,7 +6,13 @@ format:
     theme: cosmo
     toc: true
     lightbox: auto
+    include-after-body: ../assets/basic-quiz-include.html
 ---
+
+```{r}
+#| include: false
+source("../assets/quiz.R")
+```
 
 ::: {when-level="basic"}
 
@@ -82,3 +88,46 @@ count(labs, id)                                # check the key before joining
 A left join keeps every patient, but a patient who matches **two** lab rows appears **twice**. Count rows before and after every join, and check that the key is unique in the table you join *to*.
 
 :::
+
+## Check yourself {#check-yourself}
+
+```{r}
+#| echo: false
+#| output: asis
+quiz_mcq("m1", "Two survey rounds have the same columns but different people. How do you put them in one table?",
+         c("Join them with left_join() on the id column",
+           "Stack them with bind_rows(round1, round2)",
+           "Paste them side by side with cbind()",
+           "Run inner_join() and keep the matching rows"), answer = 2,
+         explain = "Same columns, different people: stack the rows (bind_rows or rbind). Joins and cbind() are for the same people with different columns.")
+quiz_mcq("m2", "A left join of 5 patients to a lab table returns 6 rows. What is the most likely reason?",
+         c("A patient has two lab rows, so appears twice",
+           "The join added a patient who is not in the left table",
+           "left_join() always adds a row for the missing values",
+           "A patient was copied because the table was not sorted"), answer = 1,
+         explain = "A key that repeats in the table you join to multiplies rows. Count the key with count(labs, id) before joining, and compare nrow() before and after.")
+quiz_mcq("m3", "Why is cbind() risky for adding columns that belong to the same people?",
+         c("It pastes by position and never checks who is who",
+           "It cannot combine two tables with different widths",
+           "It converts every numeric column into text columns",
+           "It removes the rows that have a missing value in them"), answer = 1,
+         explain = "If the two tables are sorted differently, cbind() silently pairs the wrong people. A join by a key such as id matches each person explicitly.")
+quiz_mcq("m4", "Which join keeps every row of the first table, whether or not it has a match?",
+         c("inner_join(), keeping only the matches",
+           "right_join(), keeping the second table",
+           "left_join(), keeping the first table",
+           "full_join(), keeping only the new rows"), answer = 3,
+         explain = "left_join() keeps all rows of the left table and fills the columns of unmatched rows with NA; inner_join() would drop them.")
+quiz_fill("m5", "300 patients are left-joined to a lab table in which 20 patients each have exactly two rows and the others have one or none. How many rows does the result have? (a number)",
+          accept = c("320"),
+          explain = "Each of the 20 patients with two lab rows appears twice, so 20 extra rows: 300 + 20 = 320. The other patients appear once.")
+```
+
+**Score:** <span class="quiz-score"></span>
+
+## Practice lab {#practice-lab}
+
+**Lab 3 · Join Junction** (about 20 minutes): stack two survey rounds, check the key, join a village table, audit the merge.
+Download [lab3_join_junction.R](../basic-labs/labs/lab3_join_junction.R) and the data
+([round 1](../data/ncd_round1.csv), [round 2](../data/ncd_round2.csv), [villages](../data/villages.csv)), put them in an RStudio project (`data/` folder) and replace each `___`.
+The Region 1 world *Join Junction* in the game practises the same skills.

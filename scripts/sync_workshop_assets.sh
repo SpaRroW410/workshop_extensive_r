@@ -16,5 +16,13 @@ for d in *-workshop; do
     fi
   done
 done
+# The Basic/Moderate pages (one folder deep) use the root assets/ copy (U1, MODULES_PLAN.md).
+for f in quiz.js quiz.R quiz.css; do
+  if [ "${1:-}" = "--check" ]; then
+    cmp -s "regression-workshop/assets/$f" "assets/$f" || { echo "DIFFERS: assets/$f"; status=1; }
+  else
+    cp "regression-workshop/assets/$f" "assets/$f"
+  fi
+done
 [ "${1:-}" = "--check" ] && [ $status -eq 0 ] && echo "All workshop quiz assets match the master copy"
 exit $status
