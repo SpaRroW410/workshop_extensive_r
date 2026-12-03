@@ -5,7 +5,6 @@ format:
   revealjs:
     theme: serif
     css: ../assets/theme_webp.css
-    include-after-body: footer.html
     slide-number: true
     navigation-mode: linear
     code-copy: true
@@ -15,7 +14,10 @@ format:
     preview-links: true
     center: true
     zoom: true
-    
+    include-after-body:
+      - footer.html
+      - ../assets/basic-quiz-include.html
+
 sidebar:
   style: "floating"
   contents:
@@ -224,6 +226,32 @@ levels(res)        # sorted alphabetically by default: "Rural" "Urban"
 -   Choose it deliberately: `factor(x, levels = c("Urban", "Rural"))`
 -   Text in quotes is a **character**, not a number: `mean(c("45", "52"))` fails. Convert with `as.numeric()`
 
+## Read a data file and look at it
+
+```{r}
+#| eval: false
+#| echo: true
+library(readr)
+ncd <- read_csv("data/ncd_round1.csv")   # relative to the project folder
+dim(ncd)            # rows and columns
+head(ncd, 3)        # the first rows
+str(ncd)            # each column's name and type
+summary(ncd$sbp)    # a quick summary of one column
+```
+
+-   **Look before you analyse:** how many rows and columns, which types, how many missing values
+-   Text columns (`chr`) that are really categories become **factors** before you model them
+
+## What that looks like
+
+```{r}
+#| echo: false
+ncd <- readr::read_csv("../data/ncd_round1.csv", show_col_types = FALSE)
+dim(ncd)
+head(ncd[, c("id", "age", "sex", "bmi", "sbp")], 3)
+summary(ncd$sbp)
+```
+
 ## Missing values spread
 
 ```{r}
@@ -356,3 +384,79 @@ pacman::p_load(tidyverse, ggplot2, readxl, gtsummary, ggstatsplot, flextable)
 
 - `pacman::p_load()` installs missing packages and loads them in one command.
 
+------------------------------------------------------------------------
+
+```{r}
+#| include: false
+source("../assets/quiz.R")
+```
+
+## Check yourself (1/5) {.smaller}
+
+```{r}
+#| echo: false
+#| output: asis
+quiz_mcq("g1", "Why is an RStudio Project with relative paths better than setwd(\"C:/Users/Asha/Desktop\")?",
+         c("The script runs on any computer with the folder",
+           "A project makes R run faster than a script does",
+           "setwd() can only be used once per working day",
+           "A project saves the output of every earlier session"), answer = 1,
+         explain = "A project makes its own folder the working directory, so paths such as data/ncd_round1.csv work on any computer. A setwd() path belongs to one machine and breaks when the script is shared.")
+```
+
+## Check yourself (2/5) {.smaller}
+
+```{r}
+#| echo: false
+#| output: asis
+quiz_mcq("g2", "mean(c(\"45\", \"52\")) fails. What is wrong, and what fixes it?",
+         c("Quotes make them text: use as.numeric()",
+           "The mean needs at least three values to be calculated",
+           "The vector is too short and has to be a factor",
+           "Decimal points are missing and need adding first"), answer = 1,
+         explain = "Anything in quotes is a character (text), even if it looks like a number. Convert it with as.numeric() before calculating.")
+```
+
+## Check yourself (3/5) {.smaller}
+
+```{r}
+#| echo: false
+#| output: asis
+quiz_fill("g3", "res <- factor(c(\"Urban\", \"Rural\", \"Urban\")). Which level is the reference level that a model would use? (one word)",
+          accept = c("Rural"),
+          explain = "R sorts the levels alphabetically (Rural, Urban) and the first level is the reference. Choose it yourself with factor(x, levels = c(\"Urban\", \"Rural\")).")
+```
+
+## Check yourself (4/5) {.smaller}
+
+```{r}
+#| echo: false
+#| output: asis
+quiz_mcq("g4", "wt <- c(60, 72, NA, 58). What does mean(wt) return, and how do you get the mean of the three known values?",
+         c("NA; add na.rm = TRUE and report the dropped value",
+           "63.33; R skips the missing value without being asked",
+           "NA; replace the missing value with 0 before the mean",
+           "An error; remove the whole vector and enter it again"), answer = 1,
+         explain = "One unknown value makes the mean unknown (NA). na.rm = TRUE drops it for this calculation; report how many values were missing.")
+```
+
+## Check yourself (5/5) {.smaller}
+
+```{r}
+#| echo: false
+#| output: asis
+quiz_mcq("g5", "You installed a package last week. What must you do at the start of each new R session to use it?",
+         c("Install it again with install.packages()",
+           "Load it with library() before using its functions",
+           "Nothing, because installed packages load themselves",
+           "Restart RStudio until the package is found again"), answer = 2,
+         explain = "install.packages() is done once per computer; library() loads the package in every new session.")
+```
+
+## Score and practice lab
+
+**Your score: <span class="quiz-score"></span>**
+
+**Lab 1 · Your First Script** (about 25 minutes): vectors and types, factors and reference levels, missing values, reading and inspecting a data file.
+Download [lab1_first_script.R](../basic-labs/labs/lab1_first_script.R) and [ncd_round1.csv](../data/ncd_round1.csv), make an RStudio project with a `data/` folder, and replace each `___`.
+The Region 1 world *Your First Script* in the game practises the same skills.

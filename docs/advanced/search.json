@@ -4,14 +4,28 @@
     "href": "statistical-analysis/statistical_tests.html",
     "title": "Statistical Tests and Analysis",
     "section": "",
-    "text": "This section covers common statistical tests used in medical research, implemented in R.\n\n\n\n# Load necessary libraries\nlibrary(tidyverse)\n\n── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──\n✔ dplyr     1.2.1     ✔ readr     2.2.0\n✔ forcats   1.0.1     ✔ stringr   1.6.0\n✔ ggplot2   4.0.3     ✔ tibble    3.3.1\n✔ lubridate 1.9.5     ✔ tidyr     1.3.2\n✔ purrr     1.2.2     \n── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──\n✖ dplyr::filter() masks stats::filter()\n✖ dplyr::lag()    masks stats::lag()\nℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors\n\nlibrary(gtsummary)\n\n# Example data\ndata &lt;- data.frame(\n  age = rnorm(100, 50, 10),\n  blood_pressure = rnorm(100, 120, 15),\n  treatment = sample(c(\"A\", \"B\"), 100, replace = TRUE)\n)\n\n# Summary statistics\ndata %&gt;% \n  tbl_summary()\n\n\n\n\n\n\n\n\n\n\n\nCharacteristic\nN = 1001\n\n\n\n\nage\n50 (43, 56)\n\n\nblood_pressure\n121 (111, 132)\n\n\ntreatment\n\n\n\n\n    A\n44 (44%)\n\n\n    B\n56 (56%)\n\n\n\n1 Median (Q1, Q3); n (%)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n# Two-sample t-test\nt.test(blood_pressure ~ treatment, data = data)\n\n\n    Welch Two Sample t-test\n\ndata:  blood_pressure by treatment\nt = -1.3721, df = 94.534, p-value = 0.1733\nalternative hypothesis: true difference in means between group A and group B is not equal to 0\n95 percent confidence interval:\n -10.781784   1.969399\nsample estimates:\nmean in group A mean in group B \n       117.6492        122.0554 \n\n\n\n\n\n\n# Create categorical data\ndata$outcome &lt;- sample(c(\"Improved\", \"Not Improved\"), 100, replace = TRUE)\n\n# Chi-square test\nchisq.test(table(data$treatment, data$outcome))\n\n\n    Pearson's Chi-squared test with Yates' continuity correction\n\ndata:  table(data$treatment, data$outcome)\nX-squared = 0.014758, df = 1, p-value = 0.9033\n\n\n\n\n\n\n\n\n\n\n\n\n\nOutcome\nGroups / predictor\nUsual test\n\n\n\n\nContinuous\n2 independent groups\nTwo-sample (Welch) t-test\n\n\nContinuous\nsame people measured twice (before/after)\nPaired t-test\n\n\nContinuous, skewed or small sample\n2 independent groups\nWilcoxon rank-sum (Mann-Whitney)\n\n\nContinuous\n3 or more groups\nOne-way ANOVA (Kruskal-Wallis if skewed)\n\n\nCategorical (yes/no)\ncategorical\nChi-square test (Fisher’s exact if expected counts are small)\n\n\n\n\n\n\n\nt.test(blood_pressure ~ treatment, data = data)\n\n\n    Welch Two Sample t-test\n\ndata:  blood_pressure by treatment\nt = -1.3721, df = 94.534, p-value = 0.1733\nalternative hypothesis: true difference in means between group A and group B is not equal to 0\n95 percent confidence interval:\n -10.781784   1.969399\nsample estimates:\nmean in group A mean in group B \n       117.6492        122.0554 \n\n\n\nR uses Welch’s t-test by default (does not assume equal variances).\nThe confidence interval is for the first group minus the second (A − B), so the sign follows the order of the groups.\nThe sample estimates show each group’s mean.\n\n\n\n\n\n# paired: the same 30 people before and after\nbefore &lt;- rnorm(30, 140, 12)\nafter  &lt;- before - rnorm(30, 5, 6)\nt.test(before, after, paired = TRUE)\n\n\n    Paired t-test\n\ndata:  before and after\nt = 1.4842, df = 29, p-value = 0.1485\nalternative hypothesis: true mean difference is not equal to 0\n95 percent confidence interval:\n -0.8405802  5.2883927\nsample estimates:\nmean difference \n       2.223906 \n\n# non-parametric alternative for two independent groups\nwilcox.test(blood_pressure ~ treatment, data = data)\n\n\n    Wilcoxon rank sum test with continuity correction\n\ndata:  blood_pressure by treatment\nW = 1027, p-value = 0.1556\nalternative hypothesis: true location shift is not equal to 0\n\n\n\n\n\n\nA p-value says how surprising the data would be if there were no true difference.\nIt is not the probability that the null hypothesis is true, and not the probability the result is “due to chance”.\nIt says nothing about the size or importance of the difference: look at the estimate and its confidence interval.\nA large p-value is weak evidence against “no difference”. It is not proof that there is none.\n\n\n\n\n\nRegression modeling now has its own dedicated module — see Regression Analysis for simple/multiple regression, diagnostics, and logistic regression."
+    "text": "This section covers common statistical tests used in medical research, implemented in R.\n\n\n\n# Load necessary libraries\nlibrary(tidyverse)\n\n── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──\n✔ dplyr     1.2.1     ✔ readr     2.2.0\n✔ forcats   1.0.1     ✔ stringr   1.6.0\n✔ ggplot2   4.0.4     ✔ tibble    3.3.1\n✔ lubridate 1.9.5     ✔ tidyr     1.3.2\n✔ purrr     1.2.2     \n── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──\n✖ dplyr::filter() masks stats::filter()\n✖ dplyr::lag()    masks stats::lag()\nℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors\n\nlibrary(gtsummary)\n\n# Example data\ndata &lt;- data.frame(\n  age = rnorm(100, 50, 10),\n  blood_pressure = rnorm(100, 120, 15),\n  treatment = sample(c(\"A\", \"B\"), 100, replace = TRUE)\n)\n\n# Summary statistics\ndata %&gt;% \n  tbl_summary()\n\n\n\n\n\n\n\n\n\n\n\nCharacteristic\nN = 1001\n\n\n\n\nage\n51 (44, 56)\n\n\nblood_pressure\n118 (109, 126)\n\n\ntreatment\n\n\n\n\n    A\n49 (49%)\n\n\n    B\n51 (51%)\n\n\n\n1 Median (Q1, Q3); n (%)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n# Two-sample t-test\nt.test(blood_pressure ~ treatment, data = data)\n\n\n    Welch Two Sample t-test\n\ndata:  blood_pressure by treatment\nt = 0.66901, df = 97.993, p-value = 0.5051\nalternative hypothesis: true difference in means between group A and group B is not equal to 0\n95 percent confidence interval:\n -3.614884  7.291788\nsample estimates:\nmean in group A mean in group B \n       118.9778        117.1394 \n\n\n\n\n\n\n# Create categorical data\ndata$outcome &lt;- sample(c(\"Improved\", \"Not Improved\"), 100, replace = TRUE)\n\n# Chi-square test\nchisq.test(table(data$treatment, data$outcome))\n\n\n    Pearson's Chi-squared test with Yates' continuity correction\n\ndata:  table(data$treatment, data$outcome)\nX-squared = 0.14847, df = 1, p-value = 0.7\n\n\n\n\n\n\n\n\n\n\n\n\n\nOutcome\nGroups / predictor\nUsual test\n\n\n\n\nContinuous\n2 independent groups\nTwo-sample (Welch) t-test\n\n\nContinuous\nsame people measured twice (before/after)\nPaired t-test\n\n\nContinuous, skewed or small sample\n2 independent groups\nWilcoxon rank-sum (Mann-Whitney)\n\n\nContinuous\n3 or more groups\nOne-way ANOVA (Kruskal-Wallis if skewed)\n\n\nCategorical (yes/no)\ncategorical\nChi-square test (Fisher’s exact if expected counts are small)\n\n\n\n\n\n\n\nt.test(blood_pressure ~ treatment, data = data)\n\n\n    Welch Two Sample t-test\n\ndata:  blood_pressure by treatment\nt = 0.66901, df = 97.993, p-value = 0.5051\nalternative hypothesis: true difference in means between group A and group B is not equal to 0\n95 percent confidence interval:\n -3.614884  7.291788\nsample estimates:\nmean in group A mean in group B \n       118.9778        117.1394 \n\n\n\nR uses Welch’s t-test by default (does not assume equal variances).\nThe confidence interval is for the first group minus the second (A − B), so the sign follows the order of the groups.\nThe sample estimates show each group’s mean.\n\n\n\n\n\n# paired: the same 30 people before and after\nbefore &lt;- rnorm(30, 140, 12)\nafter  &lt;- before - rnorm(30, 5, 6)\nt.test(before, after, paired = TRUE)\n\n\n    Paired t-test\n\ndata:  before and after\nt = 3.8754, df = 29, p-value = 0.0005606\nalternative hypothesis: true mean difference is not equal to 0\n95 percent confidence interval:\n 2.145358 6.940294\nsample estimates:\nmean difference \n       4.542826 \n\n# non-parametric alternative for two independent groups\nwilcox.test(blood_pressure ~ treatment, data = data)\n\n\n    Wilcoxon rank sum test with continuity correction\n\ndata:  blood_pressure by treatment\nW = 1341, p-value = 0.5304\nalternative hypothesis: true location shift is not equal to 0\n\n\n\n\n\n\nA p-value says how surprising the data would be if there were no true difference.\nIt is not the probability that the null hypothesis is true, and not the probability the result is “due to chance”.\nIt says nothing about the size or importance of the difference: look at the estimate and its confidence interval.\nA large p-value is weak evidence against “no difference”. It is not proof that there is none.\n\n\n\n\n\nRegression modeling now has its own dedicated module — see Regression Analysis for simple/multiple regression, diagnostics, and logistic regression."
   },
   {
     "objectID": "statistical-analysis/statistical_tests.html#statistical-tests-in-r",
     "href": "statistical-analysis/statistical_tests.html#statistical-tests-in-r",
     "title": "Statistical Tests and Analysis",
     "section": "",
-    "text": "This section covers common statistical tests used in medical research, implemented in R.\n\n\n\n# Load necessary libraries\nlibrary(tidyverse)\n\n── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──\n✔ dplyr     1.2.1     ✔ readr     2.2.0\n✔ forcats   1.0.1     ✔ stringr   1.6.0\n✔ ggplot2   4.0.3     ✔ tibble    3.3.1\n✔ lubridate 1.9.5     ✔ tidyr     1.3.2\n✔ purrr     1.2.2     \n── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──\n✖ dplyr::filter() masks stats::filter()\n✖ dplyr::lag()    masks stats::lag()\nℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors\n\nlibrary(gtsummary)\n\n# Example data\ndata &lt;- data.frame(\n  age = rnorm(100, 50, 10),\n  blood_pressure = rnorm(100, 120, 15),\n  treatment = sample(c(\"A\", \"B\"), 100, replace = TRUE)\n)\n\n# Summary statistics\ndata %&gt;% \n  tbl_summary()\n\n\n\n\n\n\n\n\n\n\n\nCharacteristic\nN = 1001\n\n\n\n\nage\n50 (43, 56)\n\n\nblood_pressure\n121 (111, 132)\n\n\ntreatment\n\n\n\n\n    A\n44 (44%)\n\n\n    B\n56 (56%)\n\n\n\n1 Median (Q1, Q3); n (%)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n# Two-sample t-test\nt.test(blood_pressure ~ treatment, data = data)\n\n\n    Welch Two Sample t-test\n\ndata:  blood_pressure by treatment\nt = -1.3721, df = 94.534, p-value = 0.1733\nalternative hypothesis: true difference in means between group A and group B is not equal to 0\n95 percent confidence interval:\n -10.781784   1.969399\nsample estimates:\nmean in group A mean in group B \n       117.6492        122.0554 \n\n\n\n\n\n\n# Create categorical data\ndata$outcome &lt;- sample(c(\"Improved\", \"Not Improved\"), 100, replace = TRUE)\n\n# Chi-square test\nchisq.test(table(data$treatment, data$outcome))\n\n\n    Pearson's Chi-squared test with Yates' continuity correction\n\ndata:  table(data$treatment, data$outcome)\nX-squared = 0.014758, df = 1, p-value = 0.9033\n\n\n\n\n\n\n\n\n\n\n\n\n\nOutcome\nGroups / predictor\nUsual test\n\n\n\n\nContinuous\n2 independent groups\nTwo-sample (Welch) t-test\n\n\nContinuous\nsame people measured twice (before/after)\nPaired t-test\n\n\nContinuous, skewed or small sample\n2 independent groups\nWilcoxon rank-sum (Mann-Whitney)\n\n\nContinuous\n3 or more groups\nOne-way ANOVA (Kruskal-Wallis if skewed)\n\n\nCategorical (yes/no)\ncategorical\nChi-square test (Fisher’s exact if expected counts are small)\n\n\n\n\n\n\n\nt.test(blood_pressure ~ treatment, data = data)\n\n\n    Welch Two Sample t-test\n\ndata:  blood_pressure by treatment\nt = -1.3721, df = 94.534, p-value = 0.1733\nalternative hypothesis: true difference in means between group A and group B is not equal to 0\n95 percent confidence interval:\n -10.781784   1.969399\nsample estimates:\nmean in group A mean in group B \n       117.6492        122.0554 \n\n\n\nR uses Welch’s t-test by default (does not assume equal variances).\nThe confidence interval is for the first group minus the second (A − B), so the sign follows the order of the groups.\nThe sample estimates show each group’s mean.\n\n\n\n\n\n# paired: the same 30 people before and after\nbefore &lt;- rnorm(30, 140, 12)\nafter  &lt;- before - rnorm(30, 5, 6)\nt.test(before, after, paired = TRUE)\n\n\n    Paired t-test\n\ndata:  before and after\nt = 1.4842, df = 29, p-value = 0.1485\nalternative hypothesis: true mean difference is not equal to 0\n95 percent confidence interval:\n -0.8405802  5.2883927\nsample estimates:\nmean difference \n       2.223906 \n\n# non-parametric alternative for two independent groups\nwilcox.test(blood_pressure ~ treatment, data = data)\n\n\n    Wilcoxon rank sum test with continuity correction\n\ndata:  blood_pressure by treatment\nW = 1027, p-value = 0.1556\nalternative hypothesis: true location shift is not equal to 0\n\n\n\n\n\n\nA p-value says how surprising the data would be if there were no true difference.\nIt is not the probability that the null hypothesis is true, and not the probability the result is “due to chance”.\nIt says nothing about the size or importance of the difference: look at the estimate and its confidence interval.\nA large p-value is weak evidence against “no difference”. It is not proof that there is none.\n\n\n\n\n\nRegression modeling now has its own dedicated module — see Regression Analysis for simple/multiple regression, diagnostics, and logistic regression."
+    "text": "This section covers common statistical tests used in medical research, implemented in R.\n\n\n\n# Load necessary libraries\nlibrary(tidyverse)\n\n── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──\n✔ dplyr     1.2.1     ✔ readr     2.2.0\n✔ forcats   1.0.1     ✔ stringr   1.6.0\n✔ ggplot2   4.0.4     ✔ tibble    3.3.1\n✔ lubridate 1.9.5     ✔ tidyr     1.3.2\n✔ purrr     1.2.2     \n── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──\n✖ dplyr::filter() masks stats::filter()\n✖ dplyr::lag()    masks stats::lag()\nℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors\n\nlibrary(gtsummary)\n\n# Example data\ndata &lt;- data.frame(\n  age = rnorm(100, 50, 10),\n  blood_pressure = rnorm(100, 120, 15),\n  treatment = sample(c(\"A\", \"B\"), 100, replace = TRUE)\n)\n\n# Summary statistics\ndata %&gt;% \n  tbl_summary()\n\n\n\n\n\n\n\n\n\n\n\nCharacteristic\nN = 1001\n\n\n\n\nage\n51 (44, 56)\n\n\nblood_pressure\n118 (109, 126)\n\n\ntreatment\n\n\n\n\n    A\n49 (49%)\n\n\n    B\n51 (51%)\n\n\n\n1 Median (Q1, Q3); n (%)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n# Two-sample t-test\nt.test(blood_pressure ~ treatment, data = data)\n\n\n    Welch Two Sample t-test\n\ndata:  blood_pressure by treatment\nt = 0.66901, df = 97.993, p-value = 0.5051\nalternative hypothesis: true difference in means between group A and group B is not equal to 0\n95 percent confidence interval:\n -3.614884  7.291788\nsample estimates:\nmean in group A mean in group B \n       118.9778        117.1394 \n\n\n\n\n\n\n# Create categorical data\ndata$outcome &lt;- sample(c(\"Improved\", \"Not Improved\"), 100, replace = TRUE)\n\n# Chi-square test\nchisq.test(table(data$treatment, data$outcome))\n\n\n    Pearson's Chi-squared test with Yates' continuity correction\n\ndata:  table(data$treatment, data$outcome)\nX-squared = 0.14847, df = 1, p-value = 0.7\n\n\n\n\n\n\n\n\n\n\n\n\n\nOutcome\nGroups / predictor\nUsual test\n\n\n\n\nContinuous\n2 independent groups\nTwo-sample (Welch) t-test\n\n\nContinuous\nsame people measured twice (before/after)\nPaired t-test\n\n\nContinuous, skewed or small sample\n2 independent groups\nWilcoxon rank-sum (Mann-Whitney)\n\n\nContinuous\n3 or more groups\nOne-way ANOVA (Kruskal-Wallis if skewed)\n\n\nCategorical (yes/no)\ncategorical\nChi-square test (Fisher’s exact if expected counts are small)\n\n\n\n\n\n\n\nt.test(blood_pressure ~ treatment, data = data)\n\n\n    Welch Two Sample t-test\n\ndata:  blood_pressure by treatment\nt = 0.66901, df = 97.993, p-value = 0.5051\nalternative hypothesis: true difference in means between group A and group B is not equal to 0\n95 percent confidence interval:\n -3.614884  7.291788\nsample estimates:\nmean in group A mean in group B \n       118.9778        117.1394 \n\n\n\nR uses Welch’s t-test by default (does not assume equal variances).\nThe confidence interval is for the first group minus the second (A − B), so the sign follows the order of the groups.\nThe sample estimates show each group’s mean.\n\n\n\n\n\n# paired: the same 30 people before and after\nbefore &lt;- rnorm(30, 140, 12)\nafter  &lt;- before - rnorm(30, 5, 6)\nt.test(before, after, paired = TRUE)\n\n\n    Paired t-test\n\ndata:  before and after\nt = 3.8754, df = 29, p-value = 0.0005606\nalternative hypothesis: true mean difference is not equal to 0\n95 percent confidence interval:\n 2.145358 6.940294\nsample estimates:\nmean difference \n       4.542826 \n\n# non-parametric alternative for two independent groups\nwilcox.test(blood_pressure ~ treatment, data = data)\n\n\n    Wilcoxon rank sum test with continuity correction\n\ndata:  blood_pressure by treatment\nW = 1341, p-value = 0.5304\nalternative hypothesis: true location shift is not equal to 0\n\n\n\n\n\n\nA p-value says how surprising the data would be if there were no true difference.\nIt is not the probability that the null hypothesis is true, and not the probability the result is “due to chance”.\nIt says nothing about the size or importance of the difference: look at the estimate and its confidence interval.\nA large p-value is weak evidence against “no difference”. It is not proof that there is none.\n\n\n\n\n\nRegression modeling now has its own dedicated module — see Regression Analysis for simple/multiple regression, diagnostics, and logistic regression."
+  },
+  {
+    "objectID": "statistical-analysis/statistical_tests.html#check-yourself",
+    "href": "statistical-analysis/statistical_tests.html#check-yourself",
+    "title": "Statistical Tests and Analysis",
+    "section": "Check yourself",
+    "text": "Check yourself\n\nIs mean systolic pressure different in women and men? Which test fits the question?\n\nA paired t-test, because there are two groups\nA chi-square test on the two sexes\nA Welch two-sample t-test on the groups\nA correlation between sex and pressure\n\n\n\nt.test(sbp ~ tobacco) gives a 95% CI for the difference of -10.1 to -1.9 (No minus Yes). What does it show?\n\nNon-users have the higher mean, by 2 to 10 mmHg\nTobacco users have the higher mean, by 2 to 10 mmHg\nThe two groups have the same mean pressure overall\nThe test failed because both limits are negative\n\n\n\nA comparison gives p = 0.38. What is the right way to report it?\n\nThere is no evidence of a difference; it does not prove that there is none\nThe groups are the same, because the p-value is large\nThere is a 38% probability that the null hypothesis is true\nThe study failed and the result should not be reported\n\n\n\nThe same 60 patients had their blood pressure measured at baseline and at follow-up. Which test?\n\nAn independent two-sample t-test on the two columns\nA chi-square test on the baseline and follow-up\nA paired t-test, comparing each patient with themselves\nA one-way ANOVA with three or more groups\n\n\n\nIn a 2 x 2 table, one expected count is 3. Instead of chi-square you use ____’s exact test. (one word)\n\nScore:"
+  },
+  {
+    "objectID": "statistical-analysis/statistical_tests.html#practice-lab",
+    "href": "statistical-analysis/statistical_tests.html#practice-lab",
+    "title": "Statistical Tests and Analysis",
+    "section": "Practice lab",
+    "text": "Practice lab\nLab 5 · Which Test? (about 35 minutes): choose the test for four questions, then run and read a t-test, a chi-square test, a paired t-test and a Wilcoxon test. Download lab5_which_test.R and the data (ncd_round1.csv, bp_followup.csv), put the files in the data/ folder of an RStudio project and replace each ___. The Region 1 world Which Test? in the game practises the same skills. The next step is the Statistical Analysis track, which adds assumption checks and interpretation for each test."
   },
   {
     "objectID": "statistical-analysis/data_analysis.html",
@@ -103,6 +117,20 @@
     "title": "Merging Datasets",
     "section": "",
     "text": "patients &lt;- data.frame(id = 1:5, name = c(\"Asha\", \"Bina\", \"Chetan\", \"Dev\", \"Esha\"))\nlabs     &lt;- data.frame(id = c(3, 3, 5), hba1c = c(7.1, 6.8, 8.0))   # id 3 was tested twice\nnrow(patients)\n\n[1] 5\n\nnrow(left_join(patients, labs, by = \"id\"))   # 6: patient 3 appears twice\n\n[1] 6\n\ncount(labs, id)                                # check the key before joining\n\n  id n\n1  3 2\n2  5 1\n\n\nA left join keeps every patient, but a patient who matches two lab rows appears twice. Count rows before and after every join, and check that the key is unique in the table you join to."
+  },
+  {
+    "objectID": "r-foundations/merging_dataset.html#check-yourself",
+    "href": "r-foundations/merging_dataset.html#check-yourself",
+    "title": "Merging Datasets",
+    "section": "Check yourself",
+    "text": "Check yourself\n\nTwo survey rounds have the same columns but different people. How do you put them in one table?\n\nJoin them with left_join() on the id column\nStack them with bind_rows(round1, round2)\nPaste them side by side with cbind()\nRun inner_join() and keep the matching rows\n\n\n\nA left join of 5 patients to a lab table returns 6 rows. What is the most likely reason?\n\nA patient has two lab rows, so appears twice\nThe join added a patient who is not in the left table\nleft_join() always adds a row for the missing values\nA patient was copied because the table was not sorted\n\n\n\nWhy is cbind() risky for adding columns that belong to the same people?\n\nIt pastes by position and never checks who is who\nIt cannot combine two tables with different widths\nIt converts every numeric column into text columns\nIt removes the rows that have a missing value in them\n\n\n\nWhich join keeps every row of the first table, whether or not it has a match?\n\ninner_join(), keeping only the matches\nright_join(), keeping the second table\nleft_join(), keeping the first table\nfull_join(), keeping only the new rows\n\n\n\n300 patients are left-joined to a lab table in which 20 patients each have exactly two rows and the others have one or none. How many rows does the result have? (a number)\n\nScore:"
+  },
+  {
+    "objectID": "r-foundations/merging_dataset.html#practice-lab",
+    "href": "r-foundations/merging_dataset.html#practice-lab",
+    "title": "Merging Datasets",
+    "section": "Practice lab",
+    "text": "Practice lab\nLab 3 · Join Junction (about 20 minutes): stack two survey rounds, check the key, join a village table, audit the merge. Download lab3_join_junction.R and the data (round 1, round 2, villages), put them in an RStudio project (data/ folder) and replace each ___. The Region 1 world Join Junction in the game practises the same skills."
   },
   {
     "objectID": "r-foundations/getting-started.html#r---language",
@@ -224,6 +252,20 @@
     "text": "Factor levels and the reference level\n\n\nShow the code\nres &lt;- factor(c(\"Urban\", \"Rural\", \"Urban\"))\nlevels(res)        # sorted alphabetically by default: \"Rural\" \"Urban\"\n\n\n[1] \"Rural\" \"Urban\"\n\n\n\nUnless you set levels = yourself, R sorts levels alphabetically; the first level is the reference in models\nChoose it deliberately: factor(x, levels = c(\"Urban\", \"Rural\"))\nText in quotes is a character, not a number: mean(c(\"45\", \"52\")) fails. Convert with as.numeric()"
   },
   {
+    "objectID": "r-foundations/getting-started.html#read-a-data-file-and-look-at-it",
+    "href": "r-foundations/getting-started.html#read-a-data-file-and-look-at-it",
+    "title": "Introduction to R",
+    "section": "Read a data file and look at it",
+    "text": "Read a data file and look at it\n\n\nShow the code\nlibrary(readr)\nncd &lt;- read_csv(\"data/ncd_round1.csv\")   # relative to the project folder\ndim(ncd)            # rows and columns\nhead(ncd, 3)        # the first rows\nstr(ncd)            # each column's name and type\nsummary(ncd$sbp)    # a quick summary of one column\n\n\n\nLook before you analyse: how many rows and columns, which types, how many missing values\nText columns (chr) that are really categories become factors before you model them"
+  },
+  {
+    "objectID": "r-foundations/getting-started.html#what-that-looks-like",
+    "href": "r-foundations/getting-started.html#what-that-looks-like",
+    "title": "Introduction to R",
+    "section": "What that looks like",
+    "text": "What that looks like\n\n\n[1] 300  15\n\n\n# A tibble: 3 × 5\n     id   age sex      bmi   sbp\n  &lt;dbl&gt; &lt;dbl&gt; &lt;chr&gt;  &lt;dbl&gt; &lt;dbl&gt;\n1     1    42 Female  26.3   131\n2     2    52 Female  21.7   135\n3     3    46 Male    17.4   127\n\n\n   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n     96     122     132     133     142     183"
+  },
+  {
     "objectID": "r-foundations/getting-started.html#missing-values-spread",
     "href": "r-foundations/getting-started.html#missing-values-spread",
     "title": "Introduction to R",
@@ -264,6 +306,48 @@
     "title": "Introduction to R",
     "section": "Installation",
     "text": "Installation\n\nInstall a single package:\n\n\n\nShow the code\ninstall.packages(\"dplyr\")\n\n\n\nInstall several packages:\n\n\n\nShow the code\ninstall.packages(c(\"tidyverse\", \"ggplot2\", \"readxl\"))\n\n\n\nUse pacman to install and load packages automatically:\n\n\n\nShow the code\nif (!require(\"pacman\")) install.packages(\"pacman\")\npacman::p_load(tidyverse, ggplot2, readxl, gtsummary, ggstatsplot, flextable)\n\n\n\npacman::p_load() installs missing packages and loads them in one command."
+  },
+  {
+    "objectID": "r-foundations/getting-started.html#check-yourself-15",
+    "href": "r-foundations/getting-started.html#check-yourself-15",
+    "title": "Introduction to R",
+    "section": "Check yourself (1/5)",
+    "text": "Check yourself (1/5)\n\nWhy is an RStudio Project with relative paths better than setwd(“C:/Users/Asha/Desktop”)?\n\nThe script runs on any computer with the folder\nA project makes R run faster than a script does\nsetwd() can only be used once per working day\nA project saves the output of every earlier session"
+  },
+  {
+    "objectID": "r-foundations/getting-started.html#check-yourself-25",
+    "href": "r-foundations/getting-started.html#check-yourself-25",
+    "title": "Introduction to R",
+    "section": "Check yourself (2/5)",
+    "text": "Check yourself (2/5)\n\nmean(c(“45”, “52”)) fails. What is wrong, and what fixes it?\n\nQuotes make them text: use as.numeric()\nThe mean needs at least three values to be calculated\nThe vector is too short and has to be a factor\nDecimal points are missing and need adding first"
+  },
+  {
+    "objectID": "r-foundations/getting-started.html#check-yourself-35",
+    "href": "r-foundations/getting-started.html#check-yourself-35",
+    "title": "Introduction to R",
+    "section": "Check yourself (3/5)",
+    "text": "Check yourself (3/5)\n\nres &lt;- factor(c(“Urban”, “Rural”, “Urban”)). Which level is the reference level that a model would use? (one word)"
+  },
+  {
+    "objectID": "r-foundations/getting-started.html#check-yourself-45",
+    "href": "r-foundations/getting-started.html#check-yourself-45",
+    "title": "Introduction to R",
+    "section": "Check yourself (4/5)",
+    "text": "Check yourself (4/5)\n\nwt &lt;- c(60, 72, NA, 58). What does mean(wt) return, and how do you get the mean of the three known values?\n\nNA; add na.rm = TRUE and report the dropped value\n63.33; R skips the missing value without being asked\nNA; replace the missing value with 0 before the mean\nAn error; remove the whole vector and enter it again"
+  },
+  {
+    "objectID": "r-foundations/getting-started.html#check-yourself-55",
+    "href": "r-foundations/getting-started.html#check-yourself-55",
+    "title": "Introduction to R",
+    "section": "Check yourself (5/5)",
+    "text": "Check yourself (5/5)\n\nYou installed a package last week. What must you do at the start of each new R session to use it?\n\nInstall it again with install.packages()\nLoad it with library() before using its functions\nNothing, because installed packages load themselves\nRestart RStudio until the package is found again"
+  },
+  {
+    "objectID": "r-foundations/getting-started.html#score-and-practice-lab",
+    "href": "r-foundations/getting-started.html#score-and-practice-lab",
+    "title": "Introduction to R",
+    "section": "Score and practice lab",
+    "text": "Score and practice lab\nYour score: \nLab 1 · Your First Script (about 25 minutes): vectors and types, factors and reference levels, missing values, reading and inspecting a data file. Download lab1_first_script.R and ncd_round1.csv, make an RStudio project with a data/ folder, and replace each ___. The Region 1 world Your First Script in the game practises the same skills."
   },
   {
     "objectID": "r-foundations/cleaning_messy_data.html",
@@ -7592,7 +7676,35 @@
     "href": "data-visualization/ggplot_grammar.html",
     "title": "Grammar of Graphics",
     "section": "",
-    "text": "▸ Module 1\nIncludes: Foundations & Basic Geoms View Slide Deck →\n\n\n\n▸ Module 2\nIncludes: Aesthetics, Faceting & Themes View Slide Deck →\n\n\n\n▸ Module 3\nIncludes: Colors, Scales & Custom Themes View Slide Deck →\n\n\n\n▸ Module 4\nIncludes: Advanced Topics & Best Practices View Slide Deck →\nBy the end, you’ll master the Grammar of Graphics and create publication-ready visualizations"
+    "text": "Includes: Foundations & Basic Geoms View Slide Deck →"
+  },
+  {
+    "objectID": "data-visualization/ggplot_grammar.html#grammar-in-one-minute",
+    "href": "data-visualization/ggplot_grammar.html#grammar-in-one-minute",
+    "title": "Grammar of Graphics",
+    "section": "The grammar in one minute",
+    "text": "The grammar in one minute\nA ggplot is built in layers: data + aesthetic mappings (aes(): which variable goes to x, y, colour) + a geom (the marks), then labels, facets and a theme. Each + adds one layer.\n\nlibrary(ggplot2)\nncd &lt;- readr::read_csv(\"../data/ncd_round1.csv\", show_col_types = FALSE)\n\nggplot(ncd, aes(x = bmi, y = waist, colour = sex)) +   # data + mappings\n  geom_point(alpha = 0.6) +                            # the marks\n  labs(x = \"BMI (kg/m²)\", y = \"Waist (cm)\") +          # labels with units\n  facet_wrap(~ residence)                              # one panel per residence\n\nWarning: Removed 6 rows containing missing values or values outside the scale range\n(`geom_point()`)."
+  },
+  {
+    "objectID": "data-visualization/ggplot_grammar.html#which-plot",
+    "href": "data-visualization/ggplot_grammar.html#which-plot",
+    "title": "Grammar of Graphics",
+    "section": "Which plot for which data?",
+    "text": "Which plot for which data?\n\n\n\n\n\n\n\n\nYou want to show\nPlot\nggplot2\n\n\n\n\nThe shape of one continuous variable\nhistogram\ngeom_histogram()\n\n\nCounts of one categorical variable\nbar chart\ngeom_bar()\n\n\nA continuous variable by a category\nbox plot\ngeom_boxplot()\n\n\nTwo continuous variables\nscatter plot\ngeom_point()"
+  },
+  {
+    "objectID": "data-visualization/ggplot_grammar.html#check-yourself",
+    "href": "data-visualization/ggplot_grammar.html#check-yourself",
+    "title": "Grammar of Graphics",
+    "section": "Check yourself",
+    "text": "Check yourself\n\nYou want to see the shape of the systolic pressure of 300 adults. Which plot?\n\nA bar chart of the pressures\nA box plot of the two sexes\nA histogram of the pressures\nA scatter plot of age and pressure\n\n\n\nIn ggplot(ncd, aes(x = bmi, y = waist)) + geom_point(), what does aes() do?\n\nIt chooses the colour of the points on the plot\nIt maps variables to the x and y positions\nIt draws the points that make up the plot\nIt sets the theme and the labels of the axes\n\n\n\nWhat does facet_wrap(~ residence) do?\n\nIt joins urban and rural adults into a single panel\nIt colours the points by residence in one panel\nIt splits the plot into a panel per residence\nIt removes adults with a missing residence value\n\n\n\nggplot warns: Removed 6 rows containing missing values. What does it mean?\n\nSix points were left out because a value is missing\nSix points were hidden because they are outliers\nSix rows of the data file have been deleted for good\nSix points were drawn twice by mistake on the plot\n\n\n\nA box plot shows the median as a line inside the box. The box itself covers the middle ____ percent of the data. (a number)\n\nScore:"
+  },
+  {
+    "objectID": "data-visualization/ggplot_grammar.html#practice-lab",
+    "href": "data-visualization/ggplot_grammar.html#practice-lab",
+    "title": "Grammar of Graphics",
+    "section": "Practice lab",
+    "text": "Practice lab\nLab 4 · First Plots (about 30 minutes): a histogram, a bar chart, a box plot and a scatter plot of the survey data, then labels, a theme and facets. Download lab4_first_plots.R and ncd_round1.csv, put the file in the data/ folder of an RStudio project and replace each ___. The Region 1 world First Plots in the game practises the same skills."
   },
   {
     "objectID": "data-visualization/gram_ggplot/module_2_aesthetics_faceting_themes.html#module-2-overview",
@@ -8904,6 +9016,13 @@
     "text": "Mutate: Using across()\n\nQuestion: Calculate mean for all BP measurements\n\n\n\n\nShow the code\nbp_summary &lt;- bp_clean |&gt; \n  summarise(\n    across(\n      contains(\"bp_\"),\n      ~mean(., na.rm = TRUE),\n      .names = \"mean_{.col}\"\n    )\n  )\n\n\n\n\n\n\nShow the code\nbp_summary\n\n\n#&gt; # A tibble: 1 × 6\n#&gt;   mean_sys_bp_0m mean_dia_bp_0m mean_sys_bp_3m mean_sys_bp_6m mean_dia_bp_3m\n#&gt;            &lt;dbl&gt;          &lt;dbl&gt;          &lt;dbl&gt;          &lt;dbl&gt;          &lt;dbl&gt;\n#&gt; 1           135.           85.0           132.           130.           83.5\n#&gt; # ℹ 1 more variable: mean_dia_bp_6m &lt;dbl&gt;"
   },
   {
+    "objectID": "r-foundations/data-wrangling.html#group_by-summarise",
+    "href": "r-foundations/data-wrangling.html#group_by-summarise",
+    "title": "Data Wrangling in R",
+    "section": "group_by() + summarise()",
+    "text": "group_by() + summarise()\n\nQuestion: How many patients are there in each gender group, and what is their mean baseline systolic pressure?\n\n\n\n\nShow the code\nbp_clean |&gt;\n  group_by(gender) |&gt;\n  summarise(\n    n = n(),\n    mean_sbp = round(mean(sys_bp_0m, na.rm = TRUE), 1)\n  )\n\n\n#&gt; # A tibble: 3 × 3\n#&gt;   gender     n mean_sbp\n#&gt;   &lt;chr&gt;  &lt;int&gt;    &lt;dbl&gt;\n#&gt; 1 Female    93     135.\n#&gt; 2 Male      99     136.\n#&gt; 3 Other      8     133\n\n\n\n\n\ngroup_by() splits the rows into groups; summarise() returns one row per group\nn() counts the rows in each group; na.rm = TRUE drops missing values for the mean\nTo only count: count(gender) is a shortcut for group_by(gender) |&gt; summarise(n = n())"
+  },
+  {
     "objectID": "r-foundations/data-wrangling.html#lubridate-package",
     "href": "r-foundations/data-wrangling.html#lubridate-package",
     "title": "Data Wrangling in R",
@@ -8943,7 +9062,7 @@
     "href": "r-foundations/data-wrangling.html#calculate-time-intervals",
     "title": "Data Wrangling in R",
     "section": "Calculate Time Intervals",
-    "text": "Calculate Time Intervals\n\nQuestion: How many days since baseline for each patient?\n\n\n\n\nShow the code\nbp_clean |&gt; \n  mutate(\n    today_date = today(),\n    days_since_baseline = today() - baseline_date,\n    weeks_since_baseline = as.numeric(days_since_baseline) / 7\n  ) |&gt; \n  select(patient_id, baseline_date, days_since_baseline, weeks_since_baseline)\n\n\n#&gt; # A tibble: 200 × 4\n#&gt;    patient_id baseline_date       days_since_baseline weeks_since_baseline\n#&gt;         &lt;dbl&gt; &lt;dttm&gt;              &lt;dttm&gt;                             &lt;dbl&gt;\n#&gt;  1          1 2025-05-03 13:06:39 1914-08-31 16:39:38          -249465260.\n#&gt;  2          2 2025-04-15 10:45:27 1914-09-18 19:00:50          -249241879.\n#&gt;  3          3 2025-06-14 07:24:46 1914-07-20 22:21:31          -249980730.\n#&gt;  4          4 2025-02-02 10:10:45 1914-11-29 19:35:32          -248352895.\n#&gt;  5          5 2025-04-17 10:41:06 1914-09-16 19:05:11          -249266527 \n#&gt;  6          6 2025-05-30 10:58:02 1914-08-04 18:48:15          -249797415 \n#&gt;  7          7 2025-06-21 07:35:32 1914-07-13 22:10:45          -250067222.\n#&gt;  8          8 2025-05-11 05:45:48 1914-08-24 00:00:29          -249560224.\n#&gt;  9          9 2025-05-19 08:17:50 1914-08-15 21:28:27          -249660270.\n#&gt; 10         10 2025-03-21 03:56:29 1914-10-14 01:49:48          -248929802.\n#&gt; # ℹ 190 more rows"
+    "text": "Calculate Time Intervals\n\nQuestion: How many days since baseline for each patient?\n\n\n\n\nShow the code\nbp_clean |&gt; \n  mutate(\n    today_date = today(),\n    days_since_baseline = today() - baseline_date,\n    weeks_since_baseline = as.numeric(days_since_baseline) / 7\n  ) |&gt; \n  select(patient_id, baseline_date, days_since_baseline, weeks_since_baseline)\n\n\n#&gt; # A tibble: 200 × 4\n#&gt;    patient_id baseline_date       days_since_baseline weeks_since_baseline\n#&gt;         &lt;dbl&gt; &lt;dttm&gt;              &lt;dttm&gt;                             &lt;dbl&gt;\n#&gt;  1          1 2025-05-03 13:06:39 1914-08-31 16:39:48          -249465259.\n#&gt;  2          2 2025-04-15 10:45:27 1914-09-18 19:01:00          -249241877.\n#&gt;  3          3 2025-06-14 07:24:46 1914-07-20 22:21:41          -249980728.\n#&gt;  4          4 2025-02-02 10:10:45 1914-11-29 19:35:42          -248352894 \n#&gt;  5          5 2025-04-17 10:41:06 1914-09-16 19:05:21          -249266526.\n#&gt;  6          6 2025-05-30 10:58:02 1914-08-04 18:48:25          -249797414.\n#&gt;  7          7 2025-06-21 07:35:32 1914-07-13 22:10:55          -250067221.\n#&gt;  8          8 2025-05-11 05:45:48 1914-08-24 00:00:39          -249560223 \n#&gt;  9          9 2025-05-19 08:17:50 1914-08-15 21:28:37          -249660269 \n#&gt; 10         10 2025-03-21 03:56:29 1914-10-14 01:49:58          -248929800.\n#&gt; # ℹ 190 more rows"
   },
   {
     "objectID": "r-foundations/data-wrangling.html#adding-time-periods",
@@ -9224,6 +9343,48 @@
     "title": "Data Wrangling in R",
     "section": "Best Practices Summary",
     "text": "Best Practices Summary\n\nUse consistent naming conventions (snake_case)\nClean names early with janitor::clean_names()\nPipe operations for readable code\nCheck your data at each step\nDocument your code with comments\nSave intermediate results when needed\nTest with small samples first"
+  },
+  {
+    "objectID": "r-foundations/data-wrangling.html#check-yourself-15",
+    "href": "r-foundations/data-wrangling.html#check-yourself-15",
+    "title": "Data Wrangling in R",
+    "section": "Check yourself (1/5)",
+    "text": "Check yourself (1/5)\n\nYou want to keep only the adults aged 60 or older. Which verb, and what does it keep?\n\nselect(), which keeps the columns that you name\nfilter(), keeping rows that meet a condition\nmutate(), which keeps rows after adding a column\narrange(), which keeps the rows in a new order"
+  },
+  {
+    "objectID": "r-foundations/data-wrangling.html#check-yourself-25",
+    "href": "r-foundations/data-wrangling.html#check-yourself-25",
+    "title": "Data Wrangling in R",
+    "section": "Check yourself (2/5)",
+    "text": "Check yourself (2/5)\n\nfilter(age &gt;= 60 | sbp &gt;= 140) is compared with filter(age &gt;= 60 & sbp &gt;= 140). Which statement is right?\n\nThe | version returns the same adults as the & version\nThe & version returns adults who meet both conditions\nThe | version returns adults who meet both conditions\nThe & version returns adults who meet either condition"
+  },
+  {
+    "objectID": "r-foundations/data-wrangling.html#check-yourself-35",
+    "href": "r-foundations/data-wrangling.html#check-yourself-35",
+    "title": "Data Wrangling in R",
+    "section": "Check yourself (3/5)",
+    "text": "Check yourself (3/5)\n\nIn case_when(), why does the line for a missing BMI come first?\n\nIt is the only condition that can be written with is.na()\nThe first true condition wins, so NA must be caught before TRUE\nR reads the lines of case_when() from the last line to the first\nMissing values would otherwise make the whole column disappear"
+  },
+  {
+    "objectID": "r-foundations/data-wrangling.html#check-yourself-45",
+    "href": "r-foundations/data-wrangling.html#check-yourself-45",
+    "title": "Data Wrangling in R",
+    "section": "Check yourself (4/5)",
+    "text": "Check yourself (4/5)\n\nbp_clean |&gt; group_by(gender) |&gt; summarise(n = n()) returns how many rows?\n\nOne row for every patient in the study\nOne row for each gender group\nA single row with the overall total\nOne row for each column in the table"
+  },
+  {
+    "objectID": "r-foundations/data-wrangling.html#check-yourself-55",
+    "href": "r-foundations/data-wrangling.html#check-yourself-55",
+    "title": "Data Wrangling in R",
+    "section": "Check yourself (5/5)",
+    "text": "Check yourself (5/5)\n\nIn a 0/1 variable such as htn, what does mean(htn) give you? (one word: the proportion of 1s, or the …)"
+  },
+  {
+    "objectID": "r-foundations/data-wrangling.html#score-and-practice-lab",
+    "href": "r-foundations/data-wrangling.html#score-and-practice-lab",
+    "title": "Data Wrangling in R",
+    "section": "Score and practice lab",
+    "text": "Score and practice lab\nYour score: \nLab 2 · Tidy Tavern (about 30 minutes): filter, select, mutate with case_when, group_by + summarise, missing values and a full pipeline. Download lab2_tidy_tavern.R and ncd_round1.csv, put the file in the data/ folder of an RStudio project and replace each ___. The Region 1 world Tidy Tavern in the game practises the same skills."
   },
   {
     "objectID": "r-foundations/data-wrangling.html#resources-references",

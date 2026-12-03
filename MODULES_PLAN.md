@@ -85,3 +85,11 @@ Header for every page: fixed date (last content change), authors "Dr. Mukul Mahe
 3. **Data Viz electives** (U7): views only, or full treatment?
 
 Decided 2026-11-20: next phase starts **from Basic** (U1).
+
+**U1 built 2026-11-30** (branch `claude/eager-newton-ai0u3z`): each of the five Basic sessions has a 5-question quiz (same engine; scores sync to the
+account) and a short lab with facilitator answers, plus a Basic cheat sheet (two A4 pages). Mapping: Your First Script = *Introduction to R*;
+Tidy Tavern = *Data Wrangling in R*; Join Junction = *Merging Datasets*; First Plots = *Grammar of Graphics*; Which Test? = *Test Selection Guide*.
+Labs live in `basic-labs/` (`solutions/` are the source; `Rscript basic-labs/build_labs.R` makes the student labs; `run_solutions.R` runs them).
+Content gaps found and filled while writing (the game only tests what the pages teach): *Introduction to R* gained "read a data file and look at it";
+*Data Wrangling* gained `group_by()` + `summarise()`; *Grammar of Graphics* gained a worked example and a which-plot table.
+Quiz lint now covers these pages in CI; the lint also had been silently skipping pages whose quiz chunk loaded the helper itself: those pages load it in a hidden chunk now.

@@ -406,20 +406,58 @@
 <li>Text in quotes is a <strong>character</strong>, not a number: <code>mean(c("45", "52"))</code> fails. Convert with <code>as.numeric()</code></li>
 </ul>
 </section>
+<section id="read-a-data-file-and-look-at-it" class="slide level2 center">
+<h2>Read a data file and look at it</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a aria-label="1"></a><span class="fu">library</span>(readr)</span>
+<span id="cb6-2"><a aria-label="2"></a>ncd <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/ncd_round1.csv"</span>)   <span class="co"># relative to the project folder</span></span>
+<span id="cb6-3"><a aria-label="3"></a><span class="fu">dim</span>(ncd)            <span class="co"># rows and columns</span></span>
+<span id="cb6-4"><a aria-label="4"></a><span class="fu">head</span>(ncd, <span class="dv">3</span>)        <span class="co"># the first rows</span></span>
+<span id="cb6-5"><a aria-label="5"></a><span class="fu">str</span>(ncd)            <span class="co"># each column's name and type</span></span>
+<span id="cb6-6"><a aria-label="6"></a><span class="fu">summary</span>(ncd<span class="sc">$</span>sbp)    <span class="co"># a quick summary of one column</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<ul>
+<li><strong>Look before you analyse:</strong> how many rows and columns, which types, how many missing values</li>
+<li>Text columns (<code>chr</code>) that are really categories become <strong>factors</strong> before you model them</li>
+</ul>
+</section>
+<section id="what-that-looks-like" class="slide level2 center">
+<h2>What that looks like</h2>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 300  15</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 5
+     id   age sex      bmi   sbp
+  &lt;dbl&gt; &lt;dbl&gt; &lt;chr&gt;  &lt;dbl&gt; &lt;dbl&gt;
+1     1    42 Female  26.3   131
+2     2    52 Female  21.7   135
+3     3    46 Male    17.4   127</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+     96     122     132     133     142     183 </code></pre>
+</div>
+</div>
+</section>
 <section id="missing-values-spread" class="slide level2 center">
 <h2>Missing values spread</h2>
 <div class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a aria-label="1"></a>wt <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">60</span>, <span class="dv">72</span>, <span class="cn">NA</span>, <span class="dv">58</span>)</span>
-<span id="cb6-2"><a aria-label="2"></a><span class="fu">mean</span>(wt)                  <span class="co"># NA: one unknown value makes the mean unknown</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a aria-label="1"></a>wt <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">60</span>, <span class="dv">72</span>, <span class="cn">NA</span>, <span class="dv">58</span>)</span>
+<span id="cb10-2"><a aria-label="2"></a><span class="fu">mean</span>(wt)                  <span class="co"># NA: one unknown value makes the mean unknown</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] NA</code></pre>
 </div>
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a aria-label="1"></a><span class="fu">mean</span>(wt, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)    <span class="co"># drop the missing value for this calculation (and report it)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a aria-label="1"></a><span class="fu">mean</span>(wt, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)    <span class="co"># drop the missing value for this calculation (and report it)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 63.33333</code></pre>
@@ -439,7 +477,7 @@
 <div class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a aria-label="1"></a>my_list <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">name =</span> <span class="st">"Alice"</span>, <span class="at">score =</span> <span class="dv">95</span>, <span class="at">data =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a aria-label="1"></a>my_list <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">name =</span> <span class="st">"Alice"</span>, <span class="at">score =</span> <span class="dv">95</span>, <span class="at">data =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 </div><div class="column" style="width:50%;">
@@ -452,7 +490,7 @@
 <div class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a aria-label="1"></a>m <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">9</span>, <span class="at">nrow =</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a aria-label="1"></a>m <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">9</span>, <span class="at">nrow =</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 </div></div>
@@ -467,11 +505,11 @@
 <div class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a aria-label="1"></a>my_data <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb12-2"><a aria-label="2"></a>  <span class="at">ID =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>,</span>
-<span id="cb12-3"><a aria-label="3"></a>  <span class="at">Name =</span> <span class="fu">c</span>(<span class="st">"Alice"</span>, <span class="st">"Bob"</span>, <span class="st">"Charlie"</span>, <span class="st">"David"</span>, <span class="st">"Eva"</span>),</span>
-<span id="cb12-4"><a aria-label="4"></a>  <span class="at">Age =</span> <span class="fu">sample</span>(<span class="dv">20</span><span class="sc">:</span><span class="dv">50</span>, <span class="dv">5</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb12-5"><a aria-label="5"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a aria-label="1"></a>my_data <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb16-2"><a aria-label="2"></a>  <span class="at">ID =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>,</span>
+<span id="cb16-3"><a aria-label="3"></a>  <span class="at">Name =</span> <span class="fu">c</span>(<span class="st">"Alice"</span>, <span class="st">"Bob"</span>, <span class="st">"Charlie"</span>, <span class="st">"David"</span>, <span class="st">"Eva"</span>),</span>
+<span id="cb16-4"><a aria-label="4"></a>  <span class="at">Age =</span> <span class="fu">sample</span>(<span class="dv">20</span><span class="sc">:</span><span class="dv">50</span>, <span class="dv">5</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb16-5"><a aria-label="5"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 </section>
@@ -484,14 +522,14 @@
 <div class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a aria-label="1"></a>add <span class="ot">&lt;-</span> <span class="cf">function</span>(a, b) {</span>
-<span id="cb13-2"><a aria-label="2"></a>  result <span class="ot">&lt;-</span> a <span class="sc">+</span> b</span>
-<span id="cb13-3"><a aria-label="3"></a>  <span class="fu">return</span>(result)</span>
-<span id="cb13-4"><a aria-label="4"></a>}</span>
-<span id="cb13-5"><a aria-label="5"></a></span>
-<span id="cb13-6"><a aria-label="6"></a><span class="cf">if</span> (<span class="fu">add</span>(<span class="dv">2</span>, <span class="dv">3</span>) <span class="sc">&gt;</span> <span class="dv">4</span>) {</span>
-<span id="cb13-7"><a aria-label="7"></a>  <span class="fu">print</span>(<span class="st">"Yes, it is greater than 4"</span>)</span>
-<span id="cb13-8"><a aria-label="8"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a aria-label="1"></a>add <span class="ot">&lt;-</span> <span class="cf">function</span>(a, b) {</span>
+<span id="cb17-2"><a aria-label="2"></a>  result <span class="ot">&lt;-</span> a <span class="sc">+</span> b</span>
+<span id="cb17-3"><a aria-label="3"></a>  <span class="fu">return</span>(result)</span>
+<span id="cb17-4"><a aria-label="4"></a>}</span>
+<span id="cb17-5"><a aria-label="5"></a></span>
+<span id="cb17-6"><a aria-label="6"></a><span class="cf">if</span> (<span class="fu">add</span>(<span class="dv">2</span>, <span class="dv">3</span>) <span class="sc">&gt;</span> <span class="dv">4</span>) {</span>
+<span id="cb17-7"><a aria-label="7"></a>  <span class="fu">print</span>(<span class="st">"Yes, it is greater than 4"</span>)</span>
+<span id="cb17-8"><a aria-label="8"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <ul>
@@ -509,8 +547,8 @@
 <div class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a aria-label="1"></a>  <span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"tidyverse"</span>, <span class="st">"ggplot2"</span>, <span class="st">"readxl"</span>, <span class="st">"gtsummary"</span>, </span>
-<span id="cb14-2"><a aria-label="2"></a>                     <span class="st">"ggstatsplot"</span>, <span class="st">"flextable"</span>, <span class="st">"pacman"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a aria-label="1"></a>  <span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"tidyverse"</span>, <span class="st">"ggplot2"</span>, <span class="st">"readxl"</span>, <span class="st">"gtsummary"</span>, </span>
+<span id="cb18-2"><a aria-label="2"></a>                     <span class="st">"ggstatsplot"</span>, <span class="st">"flextable"</span>, <span class="st">"pacman"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 </section>
@@ -522,7 +560,7 @@
 <div class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a aria-label="1"></a><span class="fu">install.packages</span>(<span class="st">"dplyr"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a aria-label="1"></a><span class="fu">install.packages</span>(<span class="st">"dplyr"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <ul>
@@ -531,7 +569,7 @@
 <div class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a aria-label="1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"tidyverse"</span>, <span class="st">"ggplot2"</span>, <span class="st">"readxl"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a aria-label="1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"tidyverse"</span>, <span class="st">"ggplot2"</span>, <span class="st">"readxl"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <ul>
@@ -540,13 +578,72 @@
 <div class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a aria-label="1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">require</span>(<span class="st">"pacman"</span>)) <span class="fu">install.packages</span>(<span class="st">"pacman"</span>)</span>
-<span id="cb17-2"><a aria-label="2"></a>pacman<span class="sc">::</span><span class="fu">p_load</span>(tidyverse, ggplot2, readxl, gtsummary, ggstatsplot, flextable)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a aria-label="1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">require</span>(<span class="st">"pacman"</span>)) <span class="fu">install.packages</span>(<span class="st">"pacman"</span>)</span>
+<span id="cb21-2"><a aria-label="2"></a>pacman<span class="sc">::</span><span class="fu">p_load</span>(tidyverse, ggplot2, readxl, gtsummary, ggstatsplot, flextable)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <ul>
 <li><code>pacman::p_load()</code> installs missing packages and loads them in one command.</li>
 </ul>
+</section>
+<section id="check-yourself-15" class="slide level2 smaller center">
+<h2>Check yourself (1/5)</h2>
+<div class="quiz-q" data-qid="g1" data-type="mcq" data-hash="1jpgyd.vkps29" data-show="VGhlIHNjcmlwdCBydW5zIG9uIGFueSBjb21wdXRlciB3aXRoIHRoZSBmb2xkZXI=" data-explain="QSBwcm9qZWN0IG1ha2VzIGl0cyBvd24gZm9sZGVyIHRoZSB3b3JraW5nIGRpcmVjdG9yeSwg c28gcGF0aHMgc3VjaCBhcyBkYXRhL25jZF9yb3VuZDEuY3N2IHdvcmsgb24gYW55IGNvbXB1 dGVyLiBBIHNldHdkKCkgcGF0aCBiZWxvbmdzIHRvIG9uZSBtYWNoaW5lIGFuZCBicmVha3Mg d2hlbiB0aGUgc2NyaXB0IGlzIHNoYXJlZC4=">
+<p>Why is an RStudio Project with relative paths better than setwd(“C:/Users/Asha/Desktop”)?</p>
+<ul>
+<li>The script runs on any computer with the folder</li>
+<li>A project makes R run faster than a script does</li>
+<li>setwd() can only be used once per working day</li>
+<li>A project saves the output of every earlier session</li>
+</ul>
+</div>
+</section>
+<section id="check-yourself-25" class="slide level2 smaller center">
+<h2>Check yourself (2/5)</h2>
+<div class="quiz-q" data-qid="g2" data-type="mcq" data-hash="1jpu72.vkq6jm" data-show="UXVvdGVzIG1ha2UgdGhlbSB0ZXh0OiB1c2UgYXMubnVtZXJpYygp" data-explain="QW55dGhpbmcgaW4gcXVvdGVzIGlzIGEgY2hhcmFjdGVyICh0ZXh0KSwgZXZlbiBpZiBpdCBs b29rcyBsaWtlIGEgbnVtYmVyLiBDb252ZXJ0IGl0IHdpdGggYXMubnVtZXJpYygpIGJlZm9y ZSBjYWxjdWxhdGluZy4=">
+<p>mean(c(“45”, “52”)) fails. What is wrong, and what fixes it?</p>
+<ul>
+<li>Quotes make them text: use as.numeric()</li>
+<li>The mean needs at least three values to be calculated</li>
+<li>The vector is too short and has to be a factor</li>
+<li>Decimal points are missing and need adding first</li>
+</ul>
+</div>
+</section>
+<section id="check-yourself-35" class="slide level2 smaller center">
+<h2>Check yourself (3/5)</h2>
+<div class="quiz-q" data-qid="g3" data-type="fill" data-hashes="cj025h.gy2sjr" data-show="UnVyYWw=" data-explain="UiBzb3J0cyB0aGUgbGV2ZWxzIGFscGhhYmV0aWNhbGx5IChSdXJhbCwgVXJiYW4pIGFuZCB0 aGUgZmlyc3QgbGV2ZWwgaXMgdGhlIHJlZmVyZW5jZS4gQ2hvb3NlIGl0IHlvdXJzZWxmIHdp dGggZmFjdG9yKHgsIGxldmVscyA9IGMoIlVyYmFuIiwgIlJ1cmFsIikpLg==">
+<p>res &lt;- factor(c(“Urban”, “Rural”, “Urban”)). Which level is the reference level that a model would use? (one word)</p>
+</div>
+</section>
+<section id="check-yourself-45" class="slide level2 smaller center">
+<h2>Check yourself (4/5)</h2>
+<div class="quiz-q" data-qid="g4" data-type="mcq" data-hash="1jqkog.vkqzic" data-show="TkE7IGFkZCBuYS5ybSA9IFRSVUUgYW5kIHJlcG9ydCB0aGUgZHJvcHBlZCB2YWx1ZQ==" data-explain="T25lIHVua25vd24gdmFsdWUgbWFrZXMgdGhlIG1lYW4gdW5rbm93biAoTkEpLiBuYS5ybSA9 IFRSVUUgZHJvcHMgaXQgZm9yIHRoaXMgY2FsY3VsYXRpb247IHJlcG9ydCBob3cgbWFueSB2 YWx1ZXMgd2VyZSBtaXNzaW5nLg==">
+<p>wt &lt;- c(60, 72, NA, 58). What does mean(wt) return, and how do you get the mean of the three known values?</p>
+<ul>
+<li>NA; add na.rm = TRUE and report the dropped value</li>
+<li>63.33; R skips the missing value without being asked</li>
+<li>NA; replace the missing value with 0 before the mean</li>
+<li>An error; remove the whole vector and enter it again</li>
+</ul>
+</div>
+</section>
+<section id="check-yourself-55" class="slide level2 smaller center">
+<h2>Check yourself (5/5)</h2>
+<div class="quiz-q" data-qid="g5" data-type="mcq" data-hash="1jqxx6.vkrdzq" data-show="TG9hZCBpdCB3aXRoIGxpYnJhcnkoKSBiZWZvcmUgdXNpbmcgaXRzIGZ1bmN0aW9ucw==" data-explain="aW5zdGFsbC5wYWNrYWdlcygpIGlzIGRvbmUgb25jZSBwZXIgY29tcHV0ZXI7IGxpYnJhcnko KSBsb2FkcyB0aGUgcGFja2FnZSBpbiBldmVyeSBuZXcgc2Vzc2lvbi4=">
+<p>You installed a package last week. What must you do at the start of each new R session to use it?</p>
+<ul>
+<li>Install it again with install.packages()</li>
+<li>Load it with library() before using its functions</li>
+<li>Nothing, because installed packages load themselves</li>
+<li>Restart RStudio until the package is found again</li>
+</ul>
+</div>
+</section>
+<section id="score-and-practice-lab" class="slide level2 center">
+<h2>Score and practice lab</h2>
+<p><strong>Your score: <span class="quiz-score"></span></strong></p>
+<p><strong>Lab 1 · Your First Script</strong> (about 25 minutes): vectors and types, factors and reference levels, missing values, reading and inspecting a data file. Download <a href="../basic-labs/labs/lab1_first_script.R">lab1_first_script.R</a> and <a href="../data/ncd_round1.csv">ncd_round1.csv</a>, make an RStudio project with a <code>data/</code> folder, and replace each <code>___</code>. The Region 1 world <em>Your First Script</em> in the game practises the same skills.</p>
 
 
 </section>
@@ -843,6 +940,8 @@
       }
     })();
     </script>
+    <link rel="stylesheet" href="../assets/quiz.css">
+    <script src="../assets/quiz.js"></script>
     
     <script>
       // htmlwidgets need to know to resize themselves when slides are shown/hidden.

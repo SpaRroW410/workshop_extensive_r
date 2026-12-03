@@ -6,6 +6,7 @@ format:
     theme: cosmo
     toc: true
     lightbox: auto
+    include-after-body: ../assets/basic-quiz-include.html
 
 sidebar:
   style: "floating"
@@ -53,3 +54,71 @@ Includes: Advanced Topics & Best Practices
 [View Slide Deck →](gram_ggplot/module_4_advanced_best_practices.qmd)
 
 **By the end**, you'll master the Grammar of Graphics and create publication-ready visualizations
+
+## The grammar in one minute {#grammar-in-one-minute}
+
+A ggplot is built in layers: **data** + **aesthetic mappings** (`aes()`: which variable goes to x, y, colour) + a **geom** (the marks), then labels, facets and a theme. Each `+` adds one layer.
+
+```{r}
+#| message: false
+library(ggplot2)
+ncd <- readr::read_csv("../data/ncd_round1.csv", show_col_types = FALSE)
+
+ggplot(ncd, aes(x = bmi, y = waist, colour = sex)) +   # data + mappings
+  geom_point(alpha = 0.6) +                            # the marks
+  labs(x = "BMI (kg/m²)", y = "Waist (cm)") +          # labels with units
+  facet_wrap(~ residence)                              # one panel per residence
+```
+
+## Which plot for which data? {#which-plot}
+
+| You want to show | Plot | ggplot2 |
+|---|---|---|
+| The shape of **one continuous** variable | histogram | `geom_histogram()` |
+| Counts of **one categorical** variable | bar chart | `geom_bar()` |
+| A continuous variable **by a category** | box plot | `geom_boxplot()` |
+| **Two continuous** variables | scatter plot | `geom_point()` |
+
+```{r}
+#| include: false
+source("../assets/quiz.R")
+```
+
+## Check yourself {#check-yourself}
+
+```{r}
+#| echo: false
+#| output: asis
+quiz_mcq("p1", "You want to see the shape of the systolic pressure of 300 adults. Which plot?",
+         c("A bar chart of the pressures", "A box plot of the two sexes", "A histogram of the pressures", "A scatter plot of age and pressure"), answer = 3,
+         explain = "One continuous variable: a histogram shows its shape. A bar chart counts categories, a box plot compares a continuous variable across groups, a scatter plot needs two continuous variables.")
+quiz_mcq("p2", "In ggplot(ncd, aes(x = bmi, y = waist)) + geom_point(), what does aes() do?",
+         c("It chooses the colour of the points on the plot",
+           "It maps variables to the x and y positions",
+           "It draws the points that make up the plot",
+           "It sets the theme and the labels of the axes"), answer = 2,
+         explain = "aes() maps variables to aesthetics: position (x, y), colour, size. The geom draws the marks; labs() and theme() are separate layers.")
+quiz_mcq("p3", "What does facet_wrap(~ residence) do?",
+         c("It joins urban and rural adults into a single panel",
+           "It colours the points by residence in one panel",
+           "It splits the plot into a panel per residence",
+           "It removes adults with a missing residence value"), answer = 3,
+         explain = "Facets draw the same plot once per level of a variable (small multiples), which makes patterns easy to compare.")
+quiz_mcq("p4", "ggplot warns: Removed 6 rows containing missing values. What does it mean?",
+         c("Six points were left out because a value is missing",
+           "Six points were hidden because they are outliers",
+           "Six rows of the data file have been deleted for good",
+           "Six points were drawn twice by mistake on the plot"), answer = 1,
+         explain = "ggplot cannot place a point without both values, so it leaves those rows out of the plot (the data are unchanged). Count the missing values and say so.")
+quiz_fill("p5", "A box plot shows the median as a line inside the box. The box itself covers the middle ____ percent of the data. (a number)",
+          accept = c("50", "fifty"),
+          explain = "The box runs from the first to the third quartile: the middle 50% of the data. The whiskers reach further, and outliers are drawn as dots.")
+```
+
+**Score:** <span class="quiz-score"></span>
+
+## Practice lab {#practice-lab}
+
+**Lab 4 · First Plots** (about 30 minutes): a histogram, a bar chart, a box plot and a scatter plot of the survey data, then labels, a theme and facets.
+Download [lab4_first_plots.R](../basic-labs/labs/lab4_first_plots.R) and [ncd_round1.csv](../data/ncd_round1.csv), put the file in the `data/` folder of an RStudio project and replace each `___`.
+The Region 1 world *First Plots* in the game practises the same skills.

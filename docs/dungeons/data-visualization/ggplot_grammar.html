@@ -26,6 +26,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -46,6 +81,9 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="../site_libs/bootstrap/bootstrap-2872a7511705894b565d6ebf33be87ff.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -387,6 +425,10 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#module-2" id="toc-module-2" class="nav-link" data-scroll-target="#module-2">▸ Module 2</a></li>
   <li><a href="#module-3" id="toc-module-3" class="nav-link" data-scroll-target="#module-3">▸ Module 3</a></li>
   <li><a href="#module-4" id="toc-module-4" class="nav-link" data-scroll-target="#module-4">▸ Module 4</a></li>
+  <li><a href="#grammar-in-one-minute" id="toc-grammar-in-one-minute" class="nav-link" data-scroll-target="#grammar-in-one-minute">The grammar in one minute</a></li>
+  <li><a href="#which-plot" id="toc-which-plot" class="nav-link" data-scroll-target="#which-plot">Which plot for which data?</a></li>
+  <li><a href="#check-yourself" id="toc-check-yourself" class="nav-link" data-scroll-target="#check-yourself">Check yourself</a></li>
+  <li><a href="#practice-lab" id="toc-practice-lab" class="nav-link" data-scroll-target="#practice-lab">Practice lab</a></li>
   </ul>
 </nav>
     </div>
@@ -431,11 +473,123 @@ ul.task-list li input[type="checkbox"] {
 <h3 class="anchored" data-anchor-id="module-4">▸ Module 4</h3>
 <p>Includes: Advanced Topics &amp; Best Practices <a href="../../dataviz-complete/data-visualization/gram_ggplot/module_4_advanced_best_practices.html">View Slide Deck →</a></p>
 <p><strong>By the end</strong>, you’ll master the Grammar of Graphics and create publication-ready visualizations</p>
+</section>
+<section id="grammar-in-one-minute" class="level2">
+<h2 class="anchored" data-anchor-id="grammar-in-one-minute">The grammar in one minute</h2>
+<p>A ggplot is built in layers: <strong>data</strong> + <strong>aesthetic mappings</strong> (<code>aes()</code>: which variable goes to x, y, colour) + a <strong>geom</strong> (the marks), then labels, facets and a theme. Each <code>+</code> adds one layer.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>ncd <span class="ot">&lt;-</span> readr<span class="sc">::</span><span class="fu">read_csv</span>(<span class="st">"../data/ncd_round1.csv"</span>, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(ncd, <span class="fu">aes</span>(<span class="at">x =</span> bmi, <span class="at">y =</span> waist, <span class="at">colour =</span> sex)) <span class="sc">+</span>   <span class="co"># data + mappings</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.6</span>) <span class="sc">+</span>                            <span class="co"># the marks</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"BMI (kg/m²)"</span>, <span class="at">y =</span> <span class="st">"Waist (cm)"</span>) <span class="sc">+</span>          <span class="co"># labels with units</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> residence)                              <span class="co"># one panel per residence</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: Removed 6 rows containing missing values or values outside the scale range
+(`geom_point()`).</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><a href="ggplot_grammar_files/figure-html/unnamed-chunk-1-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="ggplot_grammar_files/figure-html/unnamed-chunk-1-1.png" class="img-fluid figure-img" width="672"></a></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="which-plot" class="level2">
+<h2 class="anchored" data-anchor-id="which-plot">Which plot for which data?</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>You want to show</th>
+<th>Plot</th>
+<th>ggplot2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>The shape of <strong>one continuous</strong> variable</td>
+<td>histogram</td>
+<td><code>geom_histogram()</code></td>
+</tr>
+<tr class="even">
+<td>Counts of <strong>one categorical</strong> variable</td>
+<td>bar chart</td>
+<td><code>geom_bar()</code></td>
+</tr>
+<tr class="odd">
+<td>A continuous variable <strong>by a category</strong></td>
+<td>box plot</td>
+<td><code>geom_boxplot()</code></td>
+</tr>
+<tr class="even">
+<td><strong>Two continuous</strong> variables</td>
+<td>scatter plot</td>
+<td><code>geom_point()</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="check-yourself" class="level2">
+<h2 class="anchored" data-anchor-id="check-yourself">Check yourself</h2>
+<div class="quiz-q" data-qid="p1" data-type="mcq" data-hash="1vr4p6.vyhsok" data-show="QSBoaXN0b2dyYW0gb2YgdGhlIHByZXNzdXJlcw==" data-explain="T25lIGNvbnRpbnVvdXMgdmFyaWFibGU6IGEgaGlzdG9ncmFtIHNob3dzIGl0cyBzaGFwZS4g QSBiYXIgY2hhcnQgY291bnRzIGNhdGVnb3JpZXMsIGEgYm94IHBsb3QgY29tcGFyZXMgYSBj b250aW51b3VzIHZhcmlhYmxlIGFjcm9zcyBncm91cHMsIGEgc2NhdHRlciBwbG90IG5lZWRz IHR3byBjb250aW51b3VzIHZhcmlhYmxlcy4=">
+<p>You want to see the shape of the systolic pressure of 300 adults. Which plot?</p>
+<ul>
+<li>A bar chart of the pressures</li>
+<li>A box plot of the two sexes</li>
+<li>A histogram of the pressures</li>
+<li>A scatter plot of age and pressure</li>
+</ul>
+</div>
+<div class="quiz-q" data-qid="p2" data-type="mcq" data-hash="1vrhxu.vyi75w" data-show="SXQgbWFwcyB2YXJpYWJsZXMgdG8gdGhlIHggYW5kIHkgcG9zaXRpb25z" data-explain="YWVzKCkgbWFwcyB2YXJpYWJsZXMgdG8gYWVzdGhldGljczogcG9zaXRpb24gKHgsIHkpLCBj b2xvdXIsIHNpemUuIFRoZSBnZW9tIGRyYXdzIHRoZSBtYXJrczsgbGFicygpIGFuZCB0aGVt ZSgpIGFyZSBzZXBhcmF0ZSBsYXllcnMu">
+<p>In ggplot(ncd, aes(x = bmi, y = waist)) + geom_point(), what does aes() do?</p>
+<ul>
+<li>It chooses the colour of the points on the plot</li>
+<li>It maps variables to the x and y positions</li>
+<li>It draws the points that make up the plot</li>
+<li>It sets the theme and the labels of the axes</li>
+</ul>
+</div>
+<div class="quiz-q" data-qid="p3" data-type="mcq" data-hash="1vrv6k.vyilna" data-show="SXQgc3BsaXRzIHRoZSBwbG90IGludG8gYSBwYW5lbCBwZXIgcmVzaWRlbmNl" data-explain="RmFjZXRzIGRyYXcgdGhlIHNhbWUgcGxvdCBvbmNlIHBlciBsZXZlbCBvZiBhIHZhcmlhYmxl IChzbWFsbCBtdWx0aXBsZXMpLCB3aGljaCBtYWtlcyBwYXR0ZXJucyBlYXN5IHRvIGNvbXBh cmUu">
+<p>What does facet_wrap(~ residence) do?</p>
+<ul>
+<li>It joins urban and rural adults into a single panel</li>
+<li>It colours the points by residence in one panel</li>
+<li>It splits the plot into a panel per residence</li>
+<li>It removes adults with a missing residence value</li>
+</ul>
+</div>
+<div class="quiz-q" data-qid="p4" data-type="mcq" data-hash="1vs8f7.vyj04l" data-show="U2l4IHBvaW50cyB3ZXJlIGxlZnQgb3V0IGJlY2F1c2UgYSB2YWx1ZSBpcyBtaXNzaW5n" data-explain="Z2dwbG90IGNhbm5vdCBwbGFjZSBhIHBvaW50IHdpdGhvdXQgYm90aCB2YWx1ZXMsIHNvIGl0 IGxlYXZlcyB0aG9zZSByb3dzIG91dCBvZiB0aGUgcGxvdCAodGhlIGRhdGEgYXJlIHVuY2hh bmdlZCkuIENvdW50IHRoZSBtaXNzaW5nIHZhbHVlcyBhbmQgc2F5IHNvLg==">
+<p>ggplot warns: Removed 6 rows containing missing values. What does it mean?</p>
+<ul>
+<li>Six points were left out because a value is missing</li>
+<li>Six points were hidden because they are outliers</li>
+<li>Six rows of the data file have been deleted for good</li>
+<li>Six points were drawn twice by mistake on the plot</li>
+</ul>
+</div>
+<div class="quiz-q" data-qid="p5" data-type="fill" data-hashes="xlqomt.a1fedu,xaqalj.6m4oqk" data-show="NTA=" data-explain="VGhlIGJveCBydW5zIGZyb20gdGhlIGZpcnN0IHRvIHRoZSB0aGlyZCBxdWFydGlsZTogdGhl IG1pZGRsZSA1MCUgb2YgdGhlIGRhdGEuIFRoZSB3aGlza2VycyByZWFjaCBmdXJ0aGVyLCBh bmQgb3V0bGllcnMgYXJlIGRyYXduIGFzIGRvdHMu">
+<p>A box plot shows the median as a line inside the box. The box itself covers the middle ____ percent of the data. (a number)</p>
+</div>
+<p><strong>Score:</strong> <span class="quiz-score"></span></p>
+</section>
+<section id="practice-lab" class="level2">
+<h2 class="anchored" data-anchor-id="practice-lab">Practice lab</h2>
+<p><strong>Lab 4 · First Plots</strong> (about 30 minutes): a histogram, a bar chart, a box plot and a scatter plot of the survey data, then labels, a theme and facets. Download <a href="../basic-labs/labs/lab4_first_plots.R">lab4_first_plots.R</a> and <a href="../data/ncd_round1.csv">ncd_round1.csv</a>, put the file in the <code>data/</code> folder of an RStudio project and replace each <code>___</code>. The Region 1 world <em>First Plots</em> in the game practises the same skills.</p>
 
 
 </section>
 
 </main> <!-- /main -->
+<link rel="stylesheet" href="../assets/quiz.css">
+<script src="../assets/quiz.js"></script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
@@ -910,6 +1064,38 @@ ul.task-list li input[type="checkbox"] {
   }
 })();
 </script>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
 
 
 

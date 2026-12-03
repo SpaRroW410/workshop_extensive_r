@@ -1,0 +1,90 @@
+---
+title: "Basic Track Cheat Sheet"
+subtitle: "Project · objects · read and inspect · five verbs · join · plot · which test · print on 2 pages (A4)"
+format:
+  html:
+    theme: cosmo
+    toc: false
+    page-layout: full
+    html-math-method: plain
+    css: ../assets/cheatsheet.css
+execute:
+  echo: false
+---
+
+::: {.sheet}
+
+## 1 · Habits that make every analysis work
+
+- Work in an **RStudio Project**; read data with **relative paths** (`read_csv("data/ncd_round1.csv")`), never `setwd("C:/...")`
+- Write every step in a **script**, not only the console; never overwrite the raw data file
+- `install.packages("pkg")` **once**; `library(pkg)` in **every** session
+
+## 2 · Objects, types, factors, missing values
+
+| Idea | R | Remember |
+|---|---|---|
+| Vector, position | `x <- c(118, 126, 140)`; `x[2]` | R counts from **1** |
+| Type | `class(x)`; `as.numeric("45")` | text in quotes is **character**, even if it looks like a number |
+| Factor | `factor(x, levels = c("Urban", "Rural"))` | levels sort **alphabetically**; the **first level is the reference** in models |
+| Missing | `NA`; `mean(x, na.rm = TRUE)`; `sum(is.na(x))` | one `NA` makes a mean `NA`: count missing values, drop on purpose, **say so** |
+
+## 3 · Read and look before you analyse
+
+`ncd <- read_csv("data/ncd_round1.csv")` · `dim(ncd)` rows and columns · `head(ncd)` first rows · `str(ncd)` types · `summary(ncd$sbp)` · `table(ncd$sex)` · `sum(is.na(ncd$bmi))`
+
+## 4 · Five verbs and the pipe (`|>`)
+
+| Verb | Does | Example |
+|---|---|---|
+| `filter()` | keeps **rows** | `filter(age >= 60 & sbp >= 140)`; `&` is and, the vertical bar is or |
+| `select()` | keeps **columns** | `select(id, age, sbp)` |
+| `mutate()` | **adds** a column | `mutate(bmi_group = case_when(is.na(bmi) ~ NA_character_, bmi < 25 ~ "Normal", TRUE ~ "High"))` |
+| `group_by()` + `summarise()` | one row **per group** | `group_by(sex)` then `summarise(n = n(), mean_sbp = mean(sbp))` |
+| `arrange()` | **sorts** | `arrange(desc(mean_sbp))` |
+
+`case_when()` uses the **first** true line: put the `is.na()` line first. `count(x)` is `group_by(x) |> summarise(n = n())`. The mean of a 0/1 variable is the **proportion** of 1s.
+
+<div class="pagebreak"></div>
+
+## 5 · Combine tables
+
+| Situation | Use | Check |
+|---|---|---|
+| **Same columns, different people** (two rounds) | `bind_rows(round1, round2)` | `nrow()` is the sum |
+| **Same people, different columns** | `left_join(x, y, by = "id")` | `count(y, id)`: is the key **unique** in `y`? |
+| Who did not match? | `anti_join(x, y, by = "id")` | `sum(is.na(...))` on a joined column |
+
+A **duplicate key** in the second table multiplies rows. Never `cbind()` different people: it pastes by position and mixes them up. Count rows **before and after** every join.
+
+## 6 · Plot: the grammar and the choice
+
+`ggplot(data, aes(x, y, colour)) + geom_...() + labs(title, x, y) + facet_wrap(~ group) + theme_minimal()`: **data + mappings + marks**, one layer per `+`.
+
+| Show | Plot | Geom |
+|---|---|---|
+| shape of **one continuous** variable | histogram | `geom_histogram(binwidth = 5)` |
+| counts of **one category** | bar chart | `geom_bar()` |
+| continuous **by category** | box plot (middle 50% in the box) | `geom_boxplot()` |
+| **two continuous** | scatter | `geom_point(alpha = 0.6)` |
+
+Label axes **with units**; read warnings such as "Removed 6 rows": those are missing values.
+
+## 7 · Which test?
+
+| Outcome | Groups | Test | R |
+|---|---|---|---|
+| number | 2 independent | Welch t-test (Wilcoxon if skewed) | `t.test(y ~ g)`; `wilcox.test(y ~ g)` |
+| number | same people twice | paired t-test | `t.test(a, b, paired = TRUE)` |
+| number | 3 or more | one-way ANOVA | `oneway.test(y ~ g)` |
+| yes/no | yes/no | chi-square (Fisher if an expected count is below 5) | `chisq.test(tab)`; `fisher.test(tab)` |
+
+- `t.test` subtracts the **second** group from the **first**: the sign follows the order of the groups. Report the **difference with its 95% CI**, then the p-value.
+- A **p-value** says how surprising the data are *if there were no difference*. It does **not** give the chance the null is true, the **size** of the effect, or **proof** of no difference when large.
+- Look at the **expected counts** before trusting a chi-square p-value: `chisq.test(tab)$expected`.
+
+## 8 · Where next
+
+**Statistical Analysis** track: checking assumptions and interpreting each test · **Regression** track: several factors at once · the game **Dungeons & Dataframes** practises every step above.
+
+:::
