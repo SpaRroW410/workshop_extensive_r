@@ -79,7 +79,8 @@ if (existsSync(STATIC)) cpSync(STATIC, OUT, { recursive: true });
 
 // Workshop keys: on Cloudflare the gate decides who sees a paid page, so the plain-text keys in
 // config.json are not published there (plan §5). docs/config.json keeps them for GitHub Pages.
-for (const file of walk(OUT).filter((p) => p.endsWith('/config.json'))) {
+// (paths are compared with '/' separators: on Windows walk() returns backslashes, which silently skipped this step)
+for (const file of walk(OUT).filter((p) => p.split('\\').join('/').endsWith('/config.json'))) {
   let cfg;
   try { cfg = JSON.parse(readFileSync(file, 'utf8')); } catch { continue; }
   if (!cfg.profiles) continue;
