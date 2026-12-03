@@ -24,10 +24,13 @@ if (!email || !/^[^\s@']+@[^\s@']+$/.test(email)) fail('Usage: node grant.mjs <e
 
 const where = flag('--local') ? ['--local', ...(opt('--persist-to') ? ['--persist-to', opt('--persist-to')] : [])] : ['--remote'];
 function sql(statement) {
-  const r = spawnSync(join(HERE, 'node_modules', '.bin', 'wrangler'),
-    ['d1', 'execute', 'medstats', ...where, '--json', '--command', statement],
+  // Run wrangler's own script with node: the .bin/wrangler shim is a .cmd file on Windows and cannot be started directly,
+  // and no shell is involved, so the SQL arrives unchanged.
+  const r = spawnSync(process.execPath, [join(HERE, 'node_modules', 'wrangler', 'bin', 'wrangler.js'),
+    'd1', 'execute', 'medstats', ...where, '--json', '--command', statement],
     { cwd: HERE, encoding: 'utf8', env: { ...process.env, CI: '1' } });
-  if (r.status !== 0) fail(r.stderr || r.stdout);
+  if (r.error) fail('Could not start wrangler: ' + r.error.message + '\nRun "npm ci" in the cloud folder first.');
+  if (r.status !== 0) fail(r.stderr || r.stdout || `wrangler stopped with status ${r.status}`);
   return JSON.parse(r.stdout)[0].results;
 }
 
