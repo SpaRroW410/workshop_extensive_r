@@ -137,7 +137,7 @@ if (problems.length) {
   process.exit(1);
 }
 mkdirSync(OUT, { recursive: true });
-if (webrSkipped) console.warn(`webR not staged (${webrSkipped}); decks will load it from webr.r-wasm.org`);
+if (webrSkipped) console.warn(`\n!! webR NOT staged (${webrSkipped}).\n!! The decks will load it from webr.r-wasm.org instead. Fix the cause above, then run stage again.\n`);
 console.log(`Staged ${count} files in cloud/.deploy (${moved} paid files hidden, sync script on ${injected} pages, notes on ${notePages} Basic/Moderate pages, _routes.json written)`);
 
 async function stageWebR(dest) {
@@ -149,9 +149,10 @@ async function stageWebR(dest) {
       mkdirSync(cache, { recursive: true });
       const r = await fetch(`https://github.com/r-wasm/webr/releases/download/v${WEBR_VERSION}/webr-${WEBR_VERSION}.tar.gz`);
       if (!r.ok) return `download failed: ${r.status}`;
-      const tgz = join(cache, 'webr.tgz');
-      writeFileSync(tgz, Buffer.from(await r.arrayBuffer()));
-      execFileSync('tar', ['-xzf', tgz, '-C', cache]);
+      writeFileSync(join(cache, 'webr.tgz'), Buffer.from(await r.arrayBuffer()));
+      // Relative name, run inside the cache folder: in Git Bash on Windows `tar` is GNU tar, which reads "D:\\path\\x.tgz" as
+      // a file on a remote machine called "D" and fails. A relative name works with every tar.
+      execFileSync('tar', ['-xzf', 'webr.tgz'], { cwd: cache });
     } catch (e) { return e.message; }
   }
   const keep = (src) => {
