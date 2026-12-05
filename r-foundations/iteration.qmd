@@ -6,6 +6,7 @@ format:
     theme: cosmo
     toc: true
     lightbox: auto
+    include-after-body: ../assets/basic-quiz-include.html
 execute:
   warning: false
   message: false
@@ -102,3 +103,44 @@ pct_above(ncd$bmi, 30)
 :::
 
 :::
+
+```{r}
+#| include: false
+source("../assets/quiz.R")
+```
+
+## Check yourself {#check-yourself}
+
+```{r}
+#| echo: false
+#| output: asis
+quiz_mcq("i1", "You want the mean of 12 columns in one summarise() step. Which tool?",
+         c("across(), applied to the columns", "A for loop that prints each mean", "reformulate(), run on each column", "A function that you write for each one"), answer = 1,
+         explain = "across(columns, function) applies one function to many columns inside summarise() or mutate(): one step, no copy-pasting.")
+quiz_mcq("i2", "Inside a loop, v holds the text \"sbp\". Which expression picks that column of ncd?",
+         c("ncd$v", "ncd[v]$sbp", "ncd[[v]]", "ncd(v)"), answer = 3,
+         explain = "ncd[[v]] uses the text stored in v as the column name. ncd$v looks for a column literally called v and returns NULL.")
+quiz_mcq("i3", "Why is sapply() or map() safer than building a result vector inside a loop?",
+         c("They collect one result per item for you",
+           "They run on several computers at the same time",
+           "They never need the missing values removing",
+           "They give a p-value for each of the results"), answer = 1,
+         explain = "sapply() and map() return one result per item, already collected. Growing a vector with res <- c(res, new) is slow and easy to get wrong.")
+quiz_mcq("i4", "You run the same t-test for five outcomes and see five p-values. What is a sound way to report them?",
+         c("Report the smallest p-value as the finding",
+           "Adjust for five tests, or say exploratory",
+           "Report only the ones that are below 0.05",
+           "Run each test again until it is significant"), answer = 2,
+         explain = "Many tests mean many chances of a false positive. Decide the main comparison in advance, adjust (Holm or Bonferroni) for a planned family, and label the rest exploratory.")
+quiz_fill("i5", "pct_above(c(1, 5, 10, 20), 10) returns the percentage of values at or above 10. What does it return? (a number)",
+          accept = c("50", "50%"),
+          explain = "Two of the four values (10 and 20) are at or above 10: 2 / 4 = 50%. Test a function on a case where you know the answer.")
+```
+
+**Score:** <span class="quiz-score"></span>
+
+## Practice lab {#practice-lab}
+
+**Lab 8 · Loop Labyrinth** (about 35 minutes): `across()`, a `for` loop, `sapply()`, `map_dfr()` for one test per outcome (with a multiple-testing adjustment), and your own function.
+Download [lab8_loop_labyrinth.R](../moderate-labs/labs/lab8_loop_labyrinth.R) and [ncd_survey.csv](../data/ncd_survey.csv), put the file in the `data/` folder of an RStudio project and replace each `___`.
+The Region 2 world *Loop Labyrinth* in the game practises the same skills.

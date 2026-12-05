@@ -6,6 +6,7 @@ format:
     theme: cosmo
     toc: true
     lightbox: auto
+    include-after-body: ../assets/basic-quiz-include.html
 execute:
   warning: false
   message: false
@@ -107,10 +108,10 @@ d |> get_dupes(pt_id) |> select(pt_id, age, sbp, visit_date) |> head(8)
 
 ```{r}
 tibble(step = c("rows in raw file", "after removing exact duplicates", "age placeholders set to NA", "impossible SBP set to NA"),
-       n = c(nrow(raw), nrow(distinct(raw)), sum(raw$`Age (yrs)` == "999", na.rm = TRUE), sum(d$sbp < 60 | d$sbp > 300, na.rm = TRUE)))
+       n = c(nrow(raw), nrow(distinct(raw)), sum(raw$`Age (yrs)` == "999", na.rm = TRUE), sum(raw$SBP < 60 | raw$SBP > 300, na.rm = TRUE)))
 ```
 
-Report this in the methods: it lets a reader see what was done, and lets you repeat it when a corrected file arrives.
+Count the impossible values in the **raw** data (counting after the fix would always give 0). Report this in the methods: it lets a reader see what was done, and lets you repeat it when a corrected file arrives.
 
 ## Checklist
 
@@ -124,3 +125,50 @@ Report this in the methods: it lets a reader see what was done, and lets you rep
 | Record | counts before and after | a log in the script |
 
 :::
+
+```{r}
+#| include: false
+source("../assets/quiz.R")
+```
+
+## Check yourself {#check-yourself}
+
+```{r}
+#| echo: false
+#| output: asis
+quiz_mcq("c1", "Before you change anything in a new messy file, what do you do first?",
+         c("Delete the rows that look wrong to you",
+           "Inspect it with glimpse() and count()",
+           "Fill every missing value with the mean",
+           "Overwrite the raw file with a corrected copy"), answer = 2,
+         explain = "Look first, change second, keep the raw file. Inspect every column, then change one problem at a time and re-check after each change.")
+quiz_mcq("c2", "In case_when(), why leave out a catch-all line such as TRUE ~ \"Other\" when recoding labels?",
+         c("An unmatched label shows up as NA",
+           "case_when() cannot be used with a catch-all line",
+           "The catch-all would delete every unmatched row",
+           "R would sort the labels in alphabetical order"), answer = 1,
+         explain = "case_when() returns NA for a label no rule matched, so a surprise is visible when you count again. A catch-all would hide it under a guessed category.")
+quiz_mcq("c3", "The column holds entries such as \"7.2 g\" and \"9.1\". Which call reads the numbers?",
+         c("as.numeric(), which ignores the letters",
+           "round(), which removes the letters",
+           "parse_number(), which drops the unit",
+           "factor(), which reads the numbers"), answer = 3,
+         explain = "parse_number() reads the number and drops the unit. as.numeric(\"7.2 g\") gives NA. Check what turned into NA before accepting the conversion.")
+quiz_mcq("c4", "After distinct(), two rows still have the same patient ID but different values. What should you do?",
+         c("Keep the first row and drop the other",
+           "Check the source forms before deciding",
+           "Average the two rows into a single row",
+           "Drop both rows to be on the safe side"), answer = 2,
+         explain = "Exact copies are safe to remove. The same ID with different values may be a repeat visit, a re-entry or a wrong ID: investigate, do not drop one blindly.")
+quiz_fill("c5", "An age of 999 means \"unknown\" in the codebook. You set it to ____ rather than deleting the row. (two letters)",
+          accept = c("NA"),
+          explain = "Set placeholders and impossible values to NA: the row keeps its other values and every analysis treats the age as unknown. Report how many you changed.")
+```
+
+**Score:** <span class="quiz-score"></span>
+
+## Practice lab {#practice-lab}
+
+**Lab 7 · Messy Data Dungeon** (about 35 minutes): look first, standardise labels, fix types and dates, set placeholders to `NA`, deal with duplicates and write the cleaning log.
+Download [lab7_messy_data.R](../moderate-labs/labs/lab7_messy_data.R) and [ncd_messy.csv](../data/ncd_messy.csv), put the file in the `data/` folder of an RStudio project and replace each `___`.
+The Region 2 world *Messy Data Dungeon* in the game practises the same skills.

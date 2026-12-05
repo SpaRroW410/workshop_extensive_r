@@ -6,6 +6,7 @@ format:
     theme: cosmo
     toc: true
     lightbox: auto
+    include-after-body: ../assets/basic-quiz-include.html
 ---
 
 ::: {when-level="moderate"}
@@ -314,3 +315,44 @@ any test R can run: the function receives the data, the variable and the groupin
     text or a separate table, with its own effect size and CI.
 
 :::
+
+```{r}
+#| include: false
+source("../assets/quiz.R")
+```
+
+## Check yourself {#check-yourself}
+
+```{r}
+#| echo: false
+#| output: asis
+quiz_mcq("g1", "With no statistic = given, what does tbl_summary() show for a continuous variable such as age?",
+         c("The mean and standard deviation", "The median and the quartiles", "The minimum and the maximum", "The count and the percentage"), answer = 2,
+         explain = "The default is the median (Q1, Q3) for continuous variables and n (%) for categories. Choose the summary yourself with statistic = and say which you used.")
+quiz_mcq("g2", "Your Table 1 shows age as mean (SD). Which test should add_p() use for that row?",
+         c("A t-test, which compares means", "A chi-square test of the counts", "A rank test, the default for numbers", "No test, because it is a mean"), answer = 1,
+         explain = "Match the test to the summary: means (SD) go with a t-test (or ANOVA), medians with a rank test. add_p() uses a rank test for continuous variables unless you set test =.")
+quiz_mcq("g3", "In a randomised trial, should Table 1 show p-values for the baseline differences between the groups?",
+         c("Yes, to prove that the groups are equal",
+           "No, since differences at baseline are chance",
+           "Yes, to show which variables caused the outcome",
+           "No, because tbl_summary() cannot calculate them"), answer = 2,
+         explain = "Randomisation makes any baseline difference a chance finding, so a p-value tests nothing useful. Show the differences themselves (or standardised differences) if you want a check.")
+quiz_mcq("g4", "A BMI row has an extra line \"Unknown 18\". What does it tell the reader?",
+         c("The BMI of 18 adults was below the normal range",
+           "Eighteen adults have no BMI, so rows use the rest",
+           "Eighteen adults were not asked to take part at all",
+           "The summary was left out because of those adults"), answer = 2,
+         explain = "Unknown (or Missing) is the number of adults without a value. Do not hide it: readers need the number analysed for each variable.")
+quiz_fill("g5", "Table 1 shows age as 46 (10) in group A and 55 (9) in group B. By how many years is group B older on average? (a number)",
+          accept = c("9", "9 years"),
+          explain = "55 - 46 = 9 years. A p-value would not tell you this: add_difference() gives the difference with its 95% confidence interval.")
+```
+
+**Score:** <span class="quiz-score"></span>
+
+## Practice lab {#practice-lab}
+
+**Lab 10 · Table 1 Forge** (about 35 minutes): an overall Table 1, a table by hypertension with an Overall column, summaries and labels chosen on purpose, p-values with the test matched to the summary, and differences with confidence intervals.
+Download [lab10_table1_forge.R](../moderate-labs/labs/lab10_table1_forge.R) and [ncd_survey.csv](../data/ncd_survey.csv), put the file in the `data/` folder of an RStudio project and replace each `___`.
+The Region 2 world *Table 1 Forge* in the game practises the same skills.

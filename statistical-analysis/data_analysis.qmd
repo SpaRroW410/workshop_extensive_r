@@ -6,6 +6,7 @@ format:
     theme: cosmo
     toc: true
     lightbox: auto
+    include-after-body: ../assets/basic-quiz-include.html
 ---
 
 ::: {when-level="moderate"}
@@ -167,3 +168,44 @@ map_dbl(p[vars], ~ sd(.x, na.rm = TRUE))
 ```
 
 :::
+
+```{r}
+#| include: false
+source("../assets/quiz.R")
+```
+
+## Check yourself {#check-yourself}
+
+```{r}
+#| echo: false
+#| output: asis
+quiz_mcq("a1", "In a 2 x 2 table one expected count is 2.6. Which test do you use?",
+         c("Chi-square without the correction", "McNemar, as the table is 2 x 2", "Fisher's exact test", "A paired t-test on the counts"), answer = 3,
+         explain = "When any expected count in a 2 x 2 table is below 5, chi-square is unreliable: use Fisher's exact test. The EXPECTED counts decide, not the observed ones.")
+quiz_mcq("a2", "The same 631 adults reported foot pain before and after a programme. Which test compares the two?",
+         c("Chi-square test of the two columns", "McNemar test on those who changed", "Fisher's test for a 2 x 2 table", "A two-sample t-test on both columns"), answer = 2,
+         explain = "Same people, paired yes/no answers: McNemar. It uses the adults who changed (yes to no, no to yes); the ones who did not change carry no information about change.")
+quiz_mcq("a3", "With 631 adults, Shapiro-Wilk is significant for age although the histogram is only mildly skewed. What follows?",
+         c("A rank test is the only valid option",
+           "The t-test is still reasonable here",
+           "The adults with extreme ages must go",
+           "Age cannot be analysed in this study"), answer = 2,
+         explain = "Large samples flag trivial departures from normality. With mild skew and a fair group size a (Welch) t-test is sound. Decide from the plot, the skewness and the sample size.")
+quiz_mcq("a4", "You ran four t-tests and one is just under 0.05. What do you do before claiming a finding?",
+         c("Report that one alone and drop the other three",
+           "Adjust for four tests, or call it exploratory",
+           "Run the four tests again on a different sample",
+           "Lower the cut-off to 0.10 for all of the tests"), answer = 2,
+         explain = "Several tests mean several chances of a false positive. Adjust a planned family (Holm, Bonferroni) and decide the primary comparison in advance; otherwise say the results are exploratory.")
+quiz_fill("a5", "14 of 335 women and 13 of 296 men report diabetes (4.2% and 4.4%). The difference in percentage points, women minus men, is about -0.2. Is the chi-square p-value above or below 0.05? (one word: above or below)",
+          accept = c("above"),
+          explain = "The two percentages are almost identical, so there is no evidence of a difference (p = 0.90). The 95% CI for the difference, about -3.6 to 3.2 points, shows how large a difference remains possible.")
+```
+
+**Score:** <span class="quiz-score"></span>
+
+## Practice lab {#practice-lab}
+
+**Lab 11 · Tests in Context** (about 40 minutes): a proportion against a benchmark, chi-square with expected counts, Fisher's test, McNemar for paired answers, a t-test with a normality check, and a Holm adjustment for several tests.
+Download [lab11_tests_in_context.R](../moderate-labs/labs/lab11_tests_in_context.R) and [prac_modded.xlsx](../data/prac_modded.xlsx), put the file in the `data/` folder of an RStudio project and replace each `___`.
+The Region 2 world *Tests in Context* in the game practises the same skills.

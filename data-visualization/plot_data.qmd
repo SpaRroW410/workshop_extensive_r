@@ -17,6 +17,7 @@ format:
     footer: "Data Visualization Decision Framework"
     transition: fade
     transition-speed: default
+    include-after-body: ../assets/basic-quiz-include.html
 ---
 
 # Navigating the Decision Tree {.title-slide}
@@ -927,6 +928,79 @@ Charts: Grouped bar / Faceted bar / Mosaic / Heatmap
 - Apply the 3-step framework to your own data
 - Practice with the scenario exercises
 - Refer back to the decision matrix when choosing charts
+
+---
+
+# Check yourself
+
+```{r}
+#| include: false
+source("../assets/quiz.R")
+```
+
+## Check yourself (1/5) {.smaller}
+
+```{r}
+#| echo: false
+#| output: asis
+quiz_mcq("d1", "You want to compare systolic pressure between smokers and non-smokers. Which plot?",
+         c("A pie chart of the two smoking groups", "A box plot of pressure by group", "A scatter plot of the two groups", "A histogram of smoking status"), answer = 2,
+         explain = "A numeric variable by a category: a box plot (or violin or density by group) shows the distribution in each group side by side.")
+```
+
+## Check yourself (2/5) {.smaller}
+
+```{r}
+#| echo: false
+#| output: asis
+quiz_mcq("d2", "A scatter plot of 2,000 adults shows a solid black blob. What helps most?",
+         c("Make the points see-through with alpha", "Remove the axis labels from the plot", "Switch to a pie chart of the points", "Draw the plot again with a larger title"), answer = 1,
+         explain = "Overplotting hides density. Transparent points (alpha around 0.2) make dense areas darker; binning (hex plots) or a smoother also work.")
+```
+
+## Check yourself (3/5) {.smaller}
+
+```{r}
+#| echo: false
+#| output: asis
+quiz_mcq("d3", "A histogram of weekly activity has a long tail to the right. What does it suggest for summarising it?",
+         c("The mean is the best summary of the typical value",
+           "The median and IQR suit the typical value better",
+           "The plot is wrong because it is not symmetric",
+           "Only the mode can be used for such a variable"), answer = 2,
+         explain = "In a right-skewed variable the tail pulls the mean above the median. The median (IQR) describes the typical value; the plot told you before any test did.")
+```
+
+## Check yourself (4/5) {.smaller}
+
+```{r}
+#| echo: false
+#| output: asis
+quiz_mcq("d4", "A bar chart of the share missing in each variable shows BMI at 26% and age at 0%. What is it for?",
+         c("It shows the BMI of the typical adult in the data",
+           "It shows which variables have the most gaps",
+           "It proves that BMI was measured incorrectly",
+           "It replaces the need to count missing values"), answer = 2,
+         explain = "Plot the pattern of missing data before modelling: it shows which variables have many gaps and whether they cluster. It does not prove why they are missing.")
+```
+
+## Check yourself (5/5) {.smaller}
+
+```{r}
+#| echo: false
+#| output: asis
+quiz_fill("d5", "facet_wrap(~ sex) draws the same plot once for each level of sex. These repeated small plots are called small ____ . (one word)",
+          accept = c("multiples"),
+          explain = "Small multiples: the same plot repeated for each group, with the same axes, so patterns can be compared at a glance.")
+```
+
+## Score and practice lab
+
+**Your score: <span class="quiz-score"></span>**
+
+**Lab 9 · Explore by Picture** (about 35 minutes): histogram, box plot, overplotting, facets and the pattern of missing data, then one plot made ready for others.
+Download [lab9_explore_by_picture.R](../moderate-labs/labs/lab9_explore_by_picture.R) and [ncd_missing.csv](../data/ncd_missing.csv), put the file in the `data/` folder of an RStudio project and replace each `___`.
+The Region 2 world *Explore by Picture* in the game practises the same skills.
 
 ---
 
