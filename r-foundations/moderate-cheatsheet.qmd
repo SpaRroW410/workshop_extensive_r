@@ -1,0 +1,83 @@
+---
+title: "Moderate Track Cheat Sheet"
+subtitle: "Dates · factors · reshape · clean · loop · explore · Table 1 · tests in context · print on 2 pages (A4)"
+format:
+  html:
+    theme: cosmo
+    toc: false
+    page-layout: full
+    html-math-method: plain
+    css: ../assets/cheatsheet.css
+execute:
+  echo: false
+---
+
+::: {.sheet}
+
+## 1 · Data Wrangling 2: dates, factors, columns, shape, joins
+
+| Task | R | Remember |
+|---|---|---|
+| Parse text to dates | `ymd("2025-03-14")`, `dmy("14/03/2025")` | one call per **format**; never guess a whole column |
+| Parts of a date | `year(d)`, `month(d, label = TRUE)`, `wday(d, label = TRUE)` | `label = TRUE` gives names |
+| Add calendar time | `d + months(3)`, `d + years(1)` | not "+ 90 days" |
+| Age or interval | `interval(birth, visit) / years(1)` | test it on a case with a **known answer** |
+| Order a factor | `fct_infreq(x)` most common first; `fct_relevel()`, `fct_recode()`, `fct_lump()` | levels sort alphabetically by default |
+| Column order and names | `relocate(a, .after = b)`; `rename(new = old)`; `rename_with(toupper)` | new name on the **left** |
+| Wide to long | `pivot_longer(starts_with("sys"), names_to = "visit", values_to = "sbp")` | 200 patients x 3 visits = **600 rows**; `pivot_wider()` goes back |
+| Keep all rows of x | `left_join(x, y, by = "id")` | count rows **before and after**; is `id` unique in `y`? |
+
+## 2 · Clean messy data: look first, change second, keep the raw file
+
+| Step | Look at | Fix with |
+|---|---|---|
+| Names | `names()` | `clean_names()` |
+| Labels | `count(col)` | `case_when()` **without** a catch-all (an unmatched label shows as `NA`); `str_trim()`, `str_to_lower()` |
+| Types | `glimpse()`; what becomes `NA` | `parse_number("7.2 g")`, not `as.numeric()` |
+| Placeholders, impossible values | `summary()`, `range()` | `na_if(x, 999)`; set impossible values to **`NA`**, never to the mean |
+| Duplicates | `distinct()`, `get_dupes(id)` | remove **exact** copies; **investigate** a repeated ID with different values |
+| Record | counts from the **raw** data | a cleaning log (what changed, how many rows) |
+
+## 3 · Do it many times, safely
+
+`across(c(a, b), \(x) mean(x, na.rm = TRUE))` the same step on many columns, inside `summarise()` / `mutate()` · `across(where(is.numeric), ...)` by type · `for (v in vars) ncd[[v]]`: **`[[ ]]` uses the name stored in `v`**, `ncd$v` looks for a column called "v" · `sapply(df[vars], mean, na.rm = TRUE)`, `map_dfr()` collect one result per item · `reformulate("sex", y)` builds `y ~ sex` · your own function: arguments, body, **last value returned**; test it on a known answer.
+
+<div class="pagebreak"></div>
+
+## 4 · Explore by picture before you model
+
+| Data | Plot | Look for |
+|---|---|---|
+| one numeric | histogram, density | skew (a long tail: report the **median**), outliers |
+| numeric by group | box plot, violin | outliers: **check** the source, do not delete because they look odd |
+| two numeric | scatter, `alpha = 0.2` | overplotting hides density; add a trend |
+| same plot per group | `facet_wrap(~ sex)` (small multiples) | does the pattern hold in each group? |
+| missing data | bar of `mean(is.na(x))` per variable, largest first | which variables, which groups: plot **before** modelling |
+
+Label axes with units; maximise information per unit of ink (declutter, direct labels, start bars at zero, avoid pies).
+
+## 5 · Table 1 with gtsummary
+
+`tbl_summary(by = group, statistic = list(c(age, bmi) ~ "{mean} ({sd})", sbp ~ "{median} ({p25}, {p75})", all_categorical() ~ "{n} ({p}%)"), label = list(age ~ "Age (years)"), missing_text = "Missing") |> add_overall() |> add_p(test = list(c(age, bmi) ~ "t.test")) |> add_difference()`
+
+- Default summary: **median (Q1, Q3)** for numbers, **n (%)** for categories. **Match the test to the summary:** mean (SD) with a t-test, median with a rank test.
+- In a **randomised trial** do not show baseline p-values (any difference is chance); show **differences** or standardised differences. Report **missing** counts. Table 1 describes the sample; effects go in a later table (`tbl_regression()`).
+
+## 6 · Tests in context
+
+| Situation | Test | Check first |
+|---|---|---|
+| one proportion vs a benchmark | `chisq.test(table, p = c(.5, .5))` | report the **proportion** with its CI |
+| 2 x 2, independent | `chisq.test(tab)`, `prop.test()` for the difference | `chisq.test(tab)$expected`: all **at least 5** |
+| 2 x 2, any expected below 5 | `fisher.test(tab)` | report the **odds ratio** with its CI |
+| same people, yes/no twice | `mcnemar.test(table(before, after))` | only those who **changed** count |
+| numbers, 2 groups | `t.test(y ~ g)` (Welch) | histogram and skewness, group sizes; Shapiro is **significant in large samples** even for mild skew |
+| many tests | `p.adjust(p, "holm")` | decide the **main** comparison in advance; adjust a planned family |
+
+Report the **effect with its 95% CI**, then the p-value. A large p is not proof of no difference.
+
+## 7 · Where next
+
+**Statistical Analysis** track (assumptions, interpretation) · **Regression** track · the game **Dungeons & Dataframes** Region 2 practises every step above.
+
+:::

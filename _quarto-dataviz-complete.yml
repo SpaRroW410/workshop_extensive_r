@@ -6,6 +6,12 @@
 
 project:
   output-dir: docs/dataviz-complete
+  resources:
+    - moderate-labs/labs/*.R
+    - data/ncd_survey.csv
+    - data/ncd_missing.csv
+    - data/prac_modded.xlsx
+    - data/PublicHealth_BP_Dataset.xlsx
   render:
     - data-visualization/best_practices.qmd
     - data-visualization/ggplot_grammar.qmd

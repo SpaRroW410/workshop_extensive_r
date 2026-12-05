@@ -1,0 +1,1050 @@
+---
+title: "Data Wrangling 2"
+subtitle: "Dates, Factors, Reshaping and Joins"
+author: "Sparrow"
+date: "2026-07-07"
+format: 
+  revealjs:
+    theme: serif
+    css: ../assets/theme_webp.css
+    include-after-body:
+      - footer.html
+      - ../assets/basic-quiz-include.html
+    slide-number: true
+    navigation-mode: linear
+    code-copy: true
+    code-fold: true
+    code-summary: "Show the code"
+    chalkboard: true
+    preview-links: true
+    center: true
+    zoom: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = TRUE,
+  message = TRUE,
+  comment = "#>",
+  fig.width = 8,
+  fig.height = 5
+)
+
+# Load required packages
+library(tidyverse)
+library(readxl)
+library(haven)
+library(janitor)
+library(DT)
+library(knitr)
+library(kableExtra)
+library(lubridate)
+library(forcats)
+
+# Smart table function for cross-format compatibility
+smart_table <- function(data, pageLength = 5, ...) {
+  if (knitr::is_html_output()) {
+    # HTML: Interactive DT table with pagination
+    DT::datatable(data, 
+                  options = list(
+                    pageLength = pageLength,
+                    lengthMenu = c(5, 10, 25),  # Dropdown options
+                    dom = 'ltp',                # Length menu + Table + Pagination
+                    scrollX = TRUE,             # Horizontal scroll for wide tables
+                    autoWidth = TRUE
+                  ),
+                  rownames = FALSE,
+                  class = 'compact stripe cell-border',
+                  ...)
+  } else {
+    # PowerPoint/PDF: Formatted kable table
+    kable(data, ...) |> 
+      kable_styling(font_size = 5, 
+                    bootstrap_options = c("striped", "condensed"))
+  }
+}
+```
+
+```{r}
+#| include: false
+# The same data as Part 1: the blood-pressure study, with tidy column names
+bp_data  <- read_excel("../data/PublicHealth_BP_Dataset.xlsx")
+bp_clean <- bp_data |> clean_names()
+```
+
+## Where we are
+
+::: {.incremental}
+- **Part 1** (Data Wrangling): import, explore, clean, the five verbs, summarise by group
+- **Part 2** (today): **dates** with lubridate, **factors** with forcats, **relocate** and **rename**, **reshaping** with tidyr and **joins**
+- Same data: 200 patients in a blood-pressure study (`bp_clean`)
+:::
+
+---
+
+# Working with Dates: lubridate
+
+---
+
+## lubridate Package
+
+![](https://cdn.myportfolio.com/45214904-6a61-4e23-98d6-b140f8654a40/3017cf57-d7d9-4f73-9b66-f2be0ebf2489_rw_1920.png?h=2cdd179bc087c56b43f8aa6ea849ca1a){fig-align="center" width="60%"}
+
+::: {.fragment}
+"Wrangle times and dates!"
+:::
+
+---
+
+## Why lubridate?
+
+::: {.incremental}
+- Dates are complex (leap years, time zones, daylight savings)
+- lubridate makes date operations intuitive
+- Part of tidyverse but must be loaded separately
+- Essential for healthcare data with visit dates, follow-ups
+:::
+
+---
+
+## Our Dataset Has Dates {.smaller}
+
+::: {.fragment fragment-index=1}
+```{r}
+bp_clean |> 
+  select(patient_id, baseline_date) |> 
+  head()
+```
+:::
+
+::: {.fragment fragment-index=2}
+Let's explore what we can do with these dates!
+:::
+
+---
+
+## Extract Date Components {.smaller}
+
+::: {.fragment fragment-index=1}
+**Question**: Extract year, month, and day from baseline date
+:::
+
+::: {.fragment fragment-index=2}
+```{r}
+#| code-fold: true
+library(lubridate)
+
+bp_clean |> 
+  mutate(
+    baseline_year = year(baseline_date),
+    baseline_month = month(baseline_date),
+    baseline_day = day(baseline_date)
+  ) |> 
+  select(patient_id, baseline_date, baseline_year, baseline_month, baseline_day)
+```
+:::
+
+---
+
+## Month Names and Weekdays {.smaller}
+
+::: {.fragment fragment-index=1}
+```{r}
+#| code-fold: true
+bp_clean |> 
+  mutate(
+    month_name = month(baseline_date, label = TRUE),
+    weekday = wday(baseline_date, label = TRUE)
+  ) |> 
+  select(patient_id, baseline_date, month_name, weekday)
+```
+:::
+
+---
+
+## Calculate Time Intervals {.smaller}
+
+::: {.fragment fragment-index=1}
+**Question**: How many days since baseline for each patient?
+:::
+
+::: {.fragment fragment-index=2}
+```{r}
+#| code-fold: true
+#| warning: false
+bp_clean |> 
+  mutate(
+    today_date = today(),
+    days_since_baseline = today() - baseline_date,
+    weeks_since_baseline = as.numeric(days_since_baseline) / 7
+  ) |> 
+  select(patient_id, baseline_date, days_since_baseline, weeks_since_baseline)
+```
+:::
+
+---
+
+## Adding Time Periods {.smaller}
+
+::: {.fragment fragment-index=1}
+**Question**: Calculate follow-up visit dates
+:::
+
+::: {.fragment fragment-index=2}
+```{r}
+#| code-fold: true
+bp_clean |> 
+  mutate(
+    visit_3m = baseline_date + months(3),
+    visit_6m = baseline_date + months(6),
+    visit_1y = baseline_date + years(1)
+  ) |> 
+  select(patient_id, baseline_date, visit_3m, visit_6m, visit_1y)
+```
+:::
+
+---
+
+## Age Calculation from Dates {.smaller}
+
+::: {.fragment fragment-index=1}
+**Question**: Calculate age from birthdate
+:::
+
+::: {.fragment fragment-index=2}
+```{r}
+#| code-fold: true
+# Example with made-up birthdates
+example_data <- tibble(
+  patient_id = 1:3,
+  birthdate = ymd(c("1980-05-15", "1965-12-20", "1990-03-08")),
+  visit_date = ymd(c("2024-01-15", "2024-01-15", "2024-01-15"))
+)
+
+example_data |> 
+  mutate(
+    age_years = interval(birthdate, visit_date) / years(1),
+    age_months = interval(birthdate, visit_date) / months(1)
+  )
+```
+:::
+
+---
+
+## Useful lubridate Functions
+
+::: {.incremental}
+- **Parsing**: `ymd()`, `mdy()`, `dmy()` - parse dates
+- **Components**: `year()`, `month()`, `day()`, `hour()`, `minute()`
+- **Weekdays**: `wday()`, `week()`
+- **Math**: `days()`, `weeks()`, `months()`, `years()`
+- **Intervals**: `interval()`, `time_length()`
+- **Current**: `today()`, `now()`
+:::
+
+
+# Working with Factors: forcats
+
+---
+
+## forcats::fct_infreq()
+
+![](https://cdn.myportfolio.com/45214904-6a61-4e23-98d6-b140f8654a40/85988737-84f5-46b9-894a-cc6cde0a26dd_rw_1920.png?h=45032151ae0ce03dde853b4b708c0838){fig-align="center" width="70%"}
+
+::: {.fragment}
+Reorder factor levels by frequency
+:::
+
+---
+
+## Why Reorder Factors? {.smaller}
+
+::: {.fragment fragment-index=1}
+**Problem**: Default alphabetical ordering isn't always meaningful
+:::
+
+::: {.fragment fragment-index=2}
+```{r}
+# Count patients by region
+bp_clean |> 
+  count(region)
+```
+:::
+
+::: {.fragment fragment-index=3}
+Let's reorder by frequency for better visualization
+:::
+
+---
+
+## fct_infreq: Order by Frequency {.smaller}
+
+::: {.fragment fragment-index=1}
+**Question**: Which regions have the most patients?
+:::
+
+::: {.fragment fragment-index=2}
+```{r}
+library(forcats)
+
+bp_clean |> 
+  mutate(region = fct_infreq(region)) |> 
+  count(region)
+```
+:::
+
+::: {.fragment fragment-index=3}
+Now ordered from most to least common!
+:::
+
+---
+
+## fct_infreq in Practice
+
+::: {.fragment fragment-index=1}
+```{r}
+#| code-fold: true
+
+# Useful for plots - bars in descending order
+bp_clean |> 
+  mutate(
+    smoking_status = fct_infreq(smoking_status)
+  ) |> 
+  count(smoking_status)
+```
+:::
+
+---
+
+## Other forcats Functions
+
+::: {.incremental}
+- `fct_inorder()` - Order by first appearance
+- `fct_reorder()` - Order by another variable
+- `fct_relevel()` - Manually reorder specific levels
+- `fct_lump()` - Combine rare categories into "Other"
+- `fct_recode()` - Manually change level names
+:::
+
+# Relocate: Reordering Columns
+
+---
+
+## dplyr::relocate()
+
+![](https://cdn.myportfolio.com/45214904-6a61-4e23-98d6-b140f8654a40/850e4954-e2c6-4df1-a3c0-34764a05a3df_rw_3840.png?h=14eaf14dd5c4a9ba3e8ebfc78c9cda3b){fig-align="center" width="60%"}
+
+::: {.fragment}
+Move columns around - to the front, before, or after other columns
+:::
+
+---
+
+## Relocate: Move to Front {.smaller}
+
+::: {.fragment fragment-index=1}
+**Question**: Move BP measurements to the beginning
+:::
+
+::: {.fragment fragment-index=2}
+```{r}
+bp_clean |> 
+  relocate(starts_with("sys_bp"), starts_with("dia_bp"))
+```
+:::
+
+::: {.fragment fragment-index=3}
+By default, `relocate()` moves columns to the front
+:::
+
+---
+
+## Relocate: Before/After {.smaller}
+
+::: {.columns}
+::: {.column width="50%"}
+::: {.incremental}
+```{r}
+bp_clean |> 
+  relocate(age, .after = patient_id)
+```
+:::
+:::
+
+::: {.column width="50%"}
+::: {.incremental}
+```{r}
+bp_clean |> 
+  relocate(bmi, .before = age)
+```
+:::
+:::
+:::
+
+
+---
+
+## Relocate: To the End {.smaller}
+
+::: {.fragment fragment-index=1}
+```{r}
+# Move geographic coordinates to the end
+bp_clean |> 
+  relocate(latitude, longitude, .after = last_col())
+```
+:::
+
+
+# Rename: Changing Column Names
+
+---
+
+## dplyr::rename()
+
+![](https://cdn.myportfolio.com/45214904-6a61-4e23-98d6-b140f8654a40/ed07d56b-c5c8-43af-84be-5bcab97eca75_rw_3840.png?h=18b2568f588b41f81e239f60299f3acb){fig-align="center" width="60%"}
+
+::: {.fragment}
+Rename columns: `new_name = old_name`
+:::
+
+---
+
+## Rename: Basic Usage {.smaller}
+
+::: {.fragment fragment-index=1}
+**Question**: Rename baseline BP columns for clarity
+:::
+
+::: {.fragment fragment-index=2}
+```{r}
+bp_clean |> 
+  rename(
+    systolic_baseline = sys_bp_0m,
+    diastolic_baseline = dia_bp_0m
+  )
+```
+:::
+
+::: {.fragment fragment-index=3}
+Remember: `new_name = old_name` (left = right)
+:::
+
+---
+
+## Rename: With Helper Functions {.smaller}
+
+::: {.columns}
+::: {.column width="50%"}
+::: {.incremental}
+```{r}
+# Rename all columns to uppercase
+bp_clean |> 
+  rename_with(toupper)
+```
+:::
+:::
+
+::: {.column width="50%"}
+::: {.incremental}
+```{r}
+# Rename specific columns
+bp_clean |> 
+  rename_with(toupper, starts_with("sys"))
+```
+:::
+:::
+:::
+
+# tidyr: Reshaping Data
+
+---
+
+## Pivoting Data
+
+![](https://github.com/allisonhorst/stats-illustrations/raw/main/rstats-artwork/tidyr_spread_gather.png){fig-align="center" width="70%"}
+
+---
+
+## Wide vs Long Data
+
+::: {.columns}
+::: {.column width="50%"}
+### Wide Format
+```{r, echo=FALSE}
+wide_example <- tibble(
+  patient_id = 1:2,
+  bp_0m = c(120, 130),
+  bp_3m = c(118, 128),
+  bp_6m = c(115, 125)
+)
+kable(wide_example)
+```
+
+One row per patient
+:::
+
+::: {.column width="50%"}
+### Long Format
+```{r, echo=FALSE}
+long_example <- tibble(
+  patient_id = rep(1:2, each = 3),
+  timepoint = rep(c("0m", "3m", "6m"), 2),
+  bp = c(120, 118, 115, 130, 128, 125)
+)
+kable(long_example)
+```
+
+Multiple rows per patient
+:::
+:::
+
+---
+
+## pivot_longer(): Wide to Long
+
+::: {.fragment fragment-index=1}
+**Question**: Convert BP measurements to long format for plotting
+:::
+
+::: {.fragment fragment-index=2}
+```{r}
+bp_long <- bp_clean |> 
+  select(patient_id, treatment_group, starts_with("sys_bp")) |> 
+  pivot_longer(
+    cols = starts_with("sys_bp"),
+    names_to = "timepoint",
+    values_to = "systolic_bp"
+  )
+```
+:::
+
+---
+
+## pivot_longer() Output
+
+```{r}
+bp_long |> 
+  head(10) |> 
+  smart_table(pageLength = 8)
+```
+
+---
+
+## pivot_longer() with name cleaning {.smaller}
+
+::: {.fragment fragment-index=1}
+```{r}
+#| code-fold: true
+bp_long_clean <- bp_clean |> 
+  select(patient_id, treatment_group, starts_with("sys_bp")) |> 
+  pivot_longer(
+    cols = starts_with("sys_bp"),
+    names_to = "timepoint",
+    values_to = "systolic_bp",
+    names_prefix = "sys_bp_"
+  )
+
+bp_long_clean
+```
+:::
+
+---
+
+## pivot_wider(): Long to Wide {.smaller}
+
+::: {.fragment fragment-index=1}
+**Question**: Convert back to wide format
+:::
+
+::: {.fragment fragment-index=2}
+```{r}
+#| code-fold: true
+bp_wide <- bp_long_clean |> 
+  pivot_wider(
+    names_from = timepoint,
+    values_from = systolic_bp
+  )
+
+bp_wide
+```
+:::
+
+---
+
+## pivot_wider() with name prefixes {.smaller}
+
+::: {.fragment fragment-index=1}
+```{r}
+#| code-fold: true
+bp_wide_named <- bp_long_clean |> 
+  pivot_wider(
+    names_from = timepoint,
+    values_from = systolic_bp,
+    names_prefix = "sys_bp_"
+  )
+
+bp_wide_named
+```
+:::
+
+
+---
+
+## Pivoting Multiple Variables
+
+::: {.fragment fragment-index=1}
+**Question**: Reshape both systolic and diastolic BP
+:::
+
+::: {.fragment fragment-index=2}
+```{r}
+bp_both_long <- bp_clean |> 
+  select(patient_id, contains("bp_")) |> 
+  pivot_longer(
+    cols = contains("bp_"),
+    names_to = c("bp_type", "timepoint"),
+    names_pattern = "(.*)_bp_(.*)",
+    values_to = "value"
+  )
+```
+:::
+
+---
+
+## Multiple Variables Output
+
+```{r}
+bp_both_long |> 
+  head(10) |> 
+  smart_table(pageLength = 6)
+```
+
+
+# Joining Datasets
+
+
+---
+
+## Creating Example Datasets
+
+::: {.fragment fragment-index=1}
+```{r}
+# Patient demographics
+demographics <- tibble(
+  patient_id = c(1, 2, 3, 4),
+  age = c(45, 52, 38, 61),
+  gender = c("Male", "Female", "Male", "Female")
+)
+
+# Lab results (note: not all patients)
+labs <- tibble(
+  patient_id = c(2, 3, 4, 5),
+  cholesterol = c(180, 220, 195, 210),
+  glucose = c(95, 110, 88, 105)
+)
+```
+:::
+
+---
+
+## inner_join()
+
+::: {.fragment fragment-index=1}
+**Question**: Keep only patients with both demographics AND lab results
+:::
+
+::: {.fragment fragment-index=2}
+```{r}
+inner_join(demographics, labs, by = "patient_id")
+```
+:::
+
+::: {.fragment fragment-index=3}
+Only patients 2, 3, and 4 are kept (present in both datasets)
+:::
+
+---
+
+## left_join()
+
+::: {.fragment fragment-index=1}
+**Question**: Keep all patients from demographics, add lab data where available
+:::
+
+::: {.fragment fragment-index=2}
+```{r}
+left_join(demographics, labs, by = "patient_id")
+```
+:::
+
+::: {.fragment fragment-index=3}
+All 4 patients kept; patient 1 has NA for lab values
+:::
+
+---
+
+## right_join()
+
+::: {.fragment fragment-index=1}
+**Question**: Keep all lab results, add demographics where available
+:::
+
+::: {.fragment fragment-index=2}
+```{r}
+right_join(demographics, labs, by = "patient_id")
+```
+:::
+
+::: {.fragment fragment-index=3}
+All lab records kept; patient 5 has NA for demographics
+:::
+
+---
+
+## full_join()
+
+::: {.fragment fragment-index=1}
+**Question**: Keep ALL patients from both datasets
+:::
+
+::: {.fragment fragment-index=2}
+```{r}
+full_join(demographics, labs, by = "patient_id")
+```
+:::
+
+::: {.fragment fragment-index=3}
+All 5 patients kept; NAs where data is missing
+:::
+
+---
+
+## Join with Pipe Operator
+
+::: {.fragment fragment-index=1}
+```{r}
+# More readable with pipes
+demographics |> 
+  left_join(labs, by = "patient_id")
+```
+:::
+
+---
+
+## Joining on Multiple Columns
+
+::: {.fragment fragment-index=1}
+```{r}
+# Create datasets with multiple keys
+visits1 <- tibble(
+  patient_id = c(1, 1, 2),
+  visit_date = as.Date(c("2024-01-01", "2024-02-01", "2024-01-15")),
+  bp = c(120, 118, 130)
+)
+
+visits2 <- tibble(
+  patient_id = c(1, 1, 2),
+  visit_date = as.Date(c("2024-01-01", "2024-02-01", "2024-01-15")),
+  weight = c(70, 69, 85)
+)
+```
+:::
+
+---
+
+## Multi-Column Join
+
+::: {.fragment fragment-index=1}
+```{r}
+visits1 |> 
+  left_join(visits2, by = c("patient_id", "visit_date"))
+```
+:::
+
+::: {.fragment fragment-index=2}
+**Common Error**: Forgetting to specify multiple keys when needed
+:::
+
+---
+
+## Join with Different Column Names {.smaller}
+
+::: {.fragment fragment-index=1}
+```{r}
+#| code-fold: true
+# Create datasets with different key names
+data1 <- tibble(
+  id = c(1, 2, 3),
+  value_x = c(10, 20, 30)
+)
+
+data2 <- tibble(
+  patient_id = c(1, 2, 3),
+  value_y = c(100, 200, 300)
+)
+```
+:::
+
+::: {.fragment fragment-index=2}
+```{r}
+data1 |> 
+  left_join(data2, by = c("id" = "patient_id"))
+```
+:::
+
+
+
+# Common Errors & Troubleshooting
+
+---
+
+## Error: Object Not Found {.smaller}
+
+::: {.columns}
+::: {.column width="50%"}
+**Error**
+```{r, error=TRUE}
+bp_data |> 
+  select(Patient_ID)
+```
+:::
+
+::: {.column width="50%"}
+**Solution**
+```{r, eval=FALSE}
+# Column names are case-sensitive
+bp_data |> 
+  select(PatientID)
+
+# Or use clean_names()
+bp_clean |> 
+  select(patient_id)
+```
+:::
+:::
+
+---
+
+## Error: Comparison Operators {.smaller}
+
+::: {.columns}
+::: {.column width="50%"}
+**Error**
+```{r, error=TRUE}
+bp_clean |> 
+  filter(age = 50)
+```
+:::
+
+::: {.column width="50%"}
+**Solution**
+```{r, eval=FALSE}
+# Use == for comparison
+bp_clean |> 
+  filter(age == 50)
+```
+:::
+:::
+
+---
+
+## Error: Pipe Operator {.smaller}
+
+::: {.columns}
+::: {.column width="50%"}
+**Error**
+```{r, error=TRUE}
+bp_clean |> 
+  select(age, gender)
+  filter(age > 50)
+```
+:::
+
+::: {.column width="50%"}
+**Solution**
+```{r, eval=FALSE}
+# Need pipe between operations
+bp_clean |> 
+  select(age, gender) |> 
+  filter(age > 50)
+```
+:::
+:::
+
+---
+
+## Warning: Factor Conversion
+
+::: {.fragment fragment-index=1}
+```{r, warning=TRUE}
+#| code-fold: true
+bp_clean |> 
+  mutate(
+    region_num = as.numeric(region)
+  ) |> 
+  select(region, region_num)
+```
+:::
+
+::: {.fragment fragment-index=2}
+Converts to factor levels, not character → number. Use `as.numeric(as.factor(region))` if needed.
+:::
+
+---
+
+## Error: case_when() Missing TRUE {.smaller}
+
+::: {.columns}
+::: {.column width="50%"}
+**Problem**
+```{r}
+#| code-fold: true
+bp_clean |> 
+  mutate(
+    age_cat = case_when(
+      age < 40 ~ "Young",
+      age >= 60 ~ "Senior"
+    )
+  ) |> 
+  select(age, age_cat)
+```
+:::
+
+::: {.column width="50%"}
+**Solution**
+```{r, eval=FALSE}
+bp_clean |> 
+  mutate(
+    age_cat = case_when(
+      age < 40 ~ "Young",
+      age >= 60 ~ "Senior",
+      TRUE ~ "Middle"
+    )
+  )
+```
+:::
+:::
+
+---
+
+## Tips for Troubleshooting
+
+::: {.incremental}
+1. **Build step by step** - Add one operation at a time
+2. **Check intermediate results** - Print after each step
+3. **Use View()** - Inspect data in RStudio: `View(bp_clean)`
+4. **Read error messages** - They usually tell you what's wrong
+5. **Check data types** - Use `glimpse()` or `str()`
+6. **Search for help** - Stack Overflow, R documentation
+:::
+
+---
+
+## Best Practices Summary
+
+::: {.incremental}
+- Use **consistent naming** conventions (snake_case)
+- **Clean names** early with `janitor::clean_names()`
+- **Pipe operations** for readable code
+- **Check your data** at each step
+- **Document** your code with comments
+- **Save** intermediate results when needed
+- **Test** with small samples first
+:::
+
+---
+
+
+---
+
+```{r}
+#| include: false
+source("../assets/quiz.R")
+```
+
+## Check yourself (1/5) {.smaller}
+
+```{r}
+#| echo: false
+#| output: asis
+quiz_mcq("x1", "A column holds dates written 2025-03-14. Which lubridate function turns them into real dates?",
+         c("dmy()", "ymd()", "month()", "today()"), answer = 2,
+         explain = "ymd() parses year-month-day text into a date. dmy() expects day first. month() extracts the month from a date that already exists; today() returns the current date.")
+```
+
+## Check yourself (2/5) {.smaller}
+
+```{r}
+#| echo: false
+#| output: asis
+quiz_mcq("x2", "How do you compute a follow-up date three months after baseline_date?",
+         c("baseline_date + months(3)", "baseline_date * 3 * months", "month(baseline_date, by = 3)", "ymd(baseline_date, months = 3)"), answer = 1,
+         explain = "Periods such as months(3) or years(1) add calendar time to a date: baseline_date + months(3).")
+```
+
+## Check yourself (3/5) {.smaller}
+
+```{r}
+#| echo: false
+#| output: asis
+quiz_mcq("x3", "Regions are plotted alphabetically, but you want the most common region first. Which call?",
+         c("fct_infreq(region)", "fct_recode(region)", "fct_lump(region)", "fct_relevel(region)"), answer = 1,
+         explain = "fct_infreq() orders the levels by how often they occur. fct_recode() renames levels, fct_lump() merges rare ones and fct_relevel() moves chosen levels by hand.")
+```
+
+## Check yourself (4/5) {.smaller}
+
+```{r}
+#| echo: false
+#| output: asis
+quiz_mcq("x4", "Blood pressure is stored in three columns (0, 3 and 6 months) and you want one row per patient and visit. Which verb?",
+         c("pivot_wider(), spreading rows into columns", "pivot_longer(), stacking the columns", "relocate(), moving the columns to the front", "rename_with(), changing the column names"), answer = 2,
+         explain = "pivot_longer() turns several measurement columns into rows (a name column and a value column): the long format that ggplot and mixed models expect. pivot_wider() does the reverse.")
+```
+
+## Check yourself (5/5) {.smaller}
+
+```{r}
+#| echo: false
+#| output: asis
+quiz_mcq("x5", "You left_join() 5 patients to a lab table that has 4 patients. How many rows result?",
+         c("4 rows, the patients with results", "5 rows, with NA for missing labs", "9 rows, every combination of both", "Fewer than 4 rows after the match"), answer = 2,
+         explain = "A left join keeps every row of the left table (5 patients) and fills the columns of unmatched patients with NA. inner_join() would keep only the 4 matches.")
+```
+
+## Score and practice lab
+
+**Your score: <span class="quiz-score"></span>**
+
+**Lab 6 · Data Wrangling 2** (about 35 minutes): dates and intervals, factor order, relocate and rename, a long-format table, and a join with an audit.
+Download [lab6_wrangling_2.R](../moderate-labs/labs/lab6_wrangling_2.R) and [PublicHealth_BP_Dataset.xlsx](../data/PublicHealth_BP_Dataset.xlsx), put the file in the `data/` folder of an RStudio project and replace each `___`.
+
+---
+
+## Resources & References
+
+::: {.incremental}
+- **R for Data Science**: https://r4ds.hadley.nz/
+- **dplyr documentation**: https://dplyr.tidyverse.org/
+- **tidyr documentation**: https://tidyr.tidyverse.org/
+- **Allison Horst's artwork**: https://github.com/allisonhorst/stats-illustrations
+- **RStudio Cheatsheets**: https://posit.co/resources/cheatsheets/
+- **Stack Overflow**: https://stackoverflow.com/questions/tagged/r
+:::
+
+---
+
+## Thank You!
+
+::: {.r-fit-text}
+Questions?
+:::
+
+::: {.fragment}
+![](https://github.com/allisonhorst/stats-illustrations/raw/main/rstats-artwork/code_hero.jpg){fig-align="center" width="50%"}
+:::
+
+::: {.notes}
+Remember: Data wrangling is a skill that improves with practice!
+:::

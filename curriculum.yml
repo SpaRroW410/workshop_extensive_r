@@ -12,6 +12,8 @@ pages:
   r-foundations/merging_dataset.qmd: {title: "Merging Datasets"}
   r-foundations/data_wrangling_prac_s.qmd: {title: "Practice Slides"}
   r-foundations/basic-cheatsheet.qmd: {title: "Basic Cheat Sheet"}
+  r-foundations/data-wrangling-2.qmd: {title: "Data Wrangling 2 (Moderate)"}
+  r-foundations/moderate-cheatsheet.qmd: {title: "Moderate Cheat Sheet"}
   data-visualization/ggplot_grammar.qmd: {title: "Grammar of Graphics"}
   plot-gallery/basic.qmd: {title: "Basic Plot Gallery"}
   statistical-analysis/statistical_tests.qmd: {title: "Test Selection Guide"}
@@ -192,11 +194,19 @@ profiles:
     title: "Medical Statistics in R — Moderate"
     output-dir: docs/moderate
     logo-href: welcome.html
+    project-extra:
+      resources:
+      - moderate-labs/labs/*.R
+      - data/ncd_survey.csv
+      - data/ncd_missing.csv
+      - data/prac_modded.xlsx
+      - data/PublicHealth_BP_Dataset.xlsx
     left:
       - text: "R Foundations"
         items:
           - r-foundations/getting-started.qmd
           - r-foundations/data-wrangling.qmd
+          - r-foundations/data-wrangling-2.qmd
           - r-foundations/merging_dataset.qmd
           - r-foundations/cleaning_messy_data.qmd
           - r-foundations/iteration.qmd
@@ -238,6 +248,7 @@ profiles:
       - text: "Reference"
         icon: book
         items:
+          - r-foundations/moderate-cheatsheet.qmd
           - contact.qmd
           - references.qmd
           - downloads.qmd
@@ -290,6 +301,11 @@ profiles:
       - regression-workshop/*.qmd
       - dungeons/*.qmd
       resources:
+      - moderate-labs/labs/*.R
+      - data/ncd_survey.csv
+      - data/ncd_missing.csv
+      - data/prac_modded.xlsx
+      - data/PublicHealth_BP_Dataset.xlsx
       - data/ncd_survey.csv
       - data/villages.csv
       - data/ncd_round1.csv
@@ -341,6 +357,7 @@ profiles:
         items:
           - r-foundations/getting-started.qmd
           - r-foundations/data-wrangling.qmd
+          - r-foundations/data-wrangling-2.qmd
           - r-foundations/merging_dataset.qmd
           - r-foundations/cleaning_messy_data.qmd
           - r-foundations/iteration.qmd
@@ -387,6 +404,11 @@ profiles:
       - gis/*.qmd
       - gis-workshop/*.qmd
       resources:
+      - moderate-labs/labs/*.R
+      - data/ncd_survey.csv
+      - data/ncd_missing.csv
+      - data/prac_modded.xlsx
+      - data/PublicHealth_BP_Dataset.xlsx
       - data/gis/*
       - gis/make_gis_data.R
       - gis-workshop/labs/*.R
@@ -469,6 +491,11 @@ profiles:
       - prediction-workshop/*.qmd
       - causal-workshop/*.qmd
       resources:
+      - moderate-labs/labs/*.R
+      - data/ncd_survey.csv
+      - data/ncd_missing.csv
+      - data/prac_modded.xlsx
+      - data/PublicHealth_BP_Dataset.xlsx
       - data/tb_cohort.csv
       - survival-workshop/make_data.R
       - survival-workshop/labs/*.R
@@ -503,6 +530,7 @@ profiles:
         items:
           - r-foundations/getting-started.qmd
           - r-foundations/data-wrangling.qmd
+          - r-foundations/data-wrangling-2.qmd
           - r-foundations/merging_dataset.qmd
           - r-foundations/cleaning_messy_data.qmd
           - r-foundations/iteration.qmd
@@ -573,6 +601,13 @@ profiles:
     title: "Data Visualization — Foundations"
     output-dir: docs/dataviz-base
     logo-href: welcome.html
+    project-extra:
+      resources:
+      - moderate-labs/labs/*.R
+      - data/ncd_survey.csv
+      - data/ncd_missing.csv
+      - data/prac_modded.xlsx
+      - data/PublicHealth_BP_Dataset.xlsx
     left:
       - text: "Data Visualization"
         items:
@@ -605,6 +640,13 @@ profiles:
     title: "Data Visualization — Complete"
     output-dir: docs/dataviz-complete
     logo-href: welcome.html
+    project-extra:
+      resources:
+      - moderate-labs/labs/*.R
+      - data/ncd_survey.csv
+      - data/ncd_missing.csv
+      - data/prac_modded.xlsx
+      - data/PublicHealth_BP_Dataset.xlsx
     left:
       - text: "Data Visualization"
         items:
@@ -649,6 +691,11 @@ profiles:
       render:
       - stats-workshop/*.qmd
       resources:
+      - moderate-labs/labs/*.R
+      - data/ncd_survey.csv
+      - data/ncd_missing.csv
+      - data/prac_modded.xlsx
+      - data/PublicHealth_BP_Dataset.xlsx
       - data/prac_modded.xlsx
       - stats-workshop/labs/*.R
     left:

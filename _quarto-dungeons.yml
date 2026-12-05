@@ -16,6 +16,7 @@ project:
     - plot-gallery/basic.qmd
     - quarto_repro_w/reproducible_writing.qmd
     - r-foundations/cleaning_messy_data.qmd
+    - r-foundations/data-wrangling-2.qmd
     - r-foundations/data-wrangling.qmd
     - r-foundations/getting-started.qmd
     - r-foundations/iteration.qmd
@@ -24,6 +25,11 @@ project:
     - statistical-analysis/regression.qmd
     - statistical-analysis/statistical_tests.qmd
   resources:
+    - moderate-labs/labs/*.R
+    - data/ncd_survey.csv
+    - data/ncd_missing.csv
+    - data/prac_modded.xlsx
+    - data/PublicHealth_BP_Dataset.xlsx
     - data/ncd_survey.csv
     - data/villages.csv
     - data/ncd_round1.csv
@@ -107,6 +113,8 @@ website:
             href: r-foundations/getting-started.qmd
           - text: Data Wrangling (Tidyverse)
             href: r-foundations/data-wrangling.qmd
+          - text: Data Wrangling 2 (Moderate)
+            href: r-foundations/data-wrangling-2.qmd
           - text: Merging Datasets
             href: r-foundations/merging_dataset.qmd
           - text: Cleaning Messy Data
