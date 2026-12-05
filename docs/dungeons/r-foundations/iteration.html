@@ -275,6 +275,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="dropdown-text">Data Wrangling (Tidyverse)</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../r-foundations/data-wrangling-2.html">
+ <span class="dropdown-text">Data Wrangling 2 (Moderate)</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../r-foundations/merging_dataset.html">
  <span class="dropdown-text">Merging Datasets</span></a>
   </li>  
@@ -413,8 +417,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#check-yourself" id="toc-check-yourself" class="nav-link active" data-scroll-target="#check-yourself">Check yourself</a></li>
+  <li><a href="#practice-lab" id="toc-practice-lab" class="nav-link" data-scroll-target="#practice-lab">Practice lab</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -584,10 +595,59 @@ Warning
 </div>
 </section>
 </div>
+<section id="check-yourself" class="level2">
+<h2 class="anchored" data-anchor-id="check-yourself">Check yourself</h2>
+<div class="quiz-q" data-qid="i1" data-type="mcq" data-hash="1mdu8b.vns077" data-show="YWNyb3NzKCksIGFwcGxpZWQgdG8gdGhlIGNvbHVtbnM=" data-explain="YWNyb3NzKGNvbHVtbnMsIGZ1bmN0aW9uKSBhcHBsaWVzIG9uZSBmdW5jdGlvbiB0byBtYW55 IGNvbHVtbnMgaW5zaWRlIHN1bW1hcmlzZSgpIG9yIG11dGF0ZSgpOiBvbmUgc3RlcCwgbm8g Y29weS1wYXN0aW5nLg==">
+<p>You want the mean of 12 columns in one summarise() step. Which tool?</p>
+<ul>
+<li>across(), applied to the columns</li>
+<li>A for loop that prints each mean</li>
+<li>reformulate(), run on each column</li>
+<li>A function that you write for each one</li>
+</ul>
+</div>
+<div class="quiz-q" data-qid="i2" data-type="mcq" data-hash="1me7h2.vnseom" data-show="bmNkW1t2XV0=" data-explain="bmNkW1t2XV0gdXNlcyB0aGUgdGV4dCBzdG9yZWQgaW4gdiBhcyB0aGUgY29sdW1uIG5hbWUu IG5jZCR2IGxvb2tzIGZvciBhIGNvbHVtbiBsaXRlcmFsbHkgY2FsbGVkIHYgYW5kIHJldHVy bnMgTlVMTC4=">
+<p>Inside a loop, v holds the text “sbp”. Which expression picks that column of ncd?</p>
+<ul>
+<li>ncd$v</li>
+<li>ncd[v]$sbp</li>
+<li>ncd[[v]]</li>
+<li>ncd(v)</li>
+</ul>
+</div>
+<div class="quiz-q" data-qid="i3" data-type="mcq" data-hash="1mekpp.vnst5x" data-show="VGhleSBjb2xsZWN0IG9uZSByZXN1bHQgcGVyIGl0ZW0gZm9yIHlvdQ==" data-explain="c2FwcGx5KCkgYW5kIG1hcCgpIHJldHVybiBvbmUgcmVzdWx0IHBlciBpdGVtLCBhbHJlYWR5 IGNvbGxlY3RlZC4gR3Jvd2luZyBhIHZlY3RvciB3aXRoIHJlcyA8LSBjKHJlcywgbmV3KSBp cyBzbG93IGFuZCBlYXN5IHRvIGdldCB3cm9uZy4=">
+<p>Why is sapply() or map() safer than building a result vector inside a loop?</p>
+<ul>
+<li>They collect one result per item for you</li>
+<li>They run on several computers at the same time</li>
+<li>They never need the missing values removing</li>
+<li>They give a p-value for each of the results</li>
+</ul>
+</div>
+<div class="quiz-q" data-qid="i4" data-type="mcq" data-hash="1mexyf.vnt7nb" data-show="QWRqdXN0IGZvciBmaXZlIHRlc3RzLCBvciBzYXkgZXhwbG9yYXRvcnk=" data-explain="TWFueSB0ZXN0cyBtZWFuIG1hbnkgY2hhbmNlcyBvZiBhIGZhbHNlIHBvc2l0aXZlLiBEZWNp ZGUgdGhlIG1haW4gY29tcGFyaXNvbiBpbiBhZHZhbmNlLCBhZGp1c3QgKEhvbG0gb3IgQm9u ZmVycm9uaSkgZm9yIGEgcGxhbm5lZCBmYW1pbHksIGFuZCBsYWJlbCB0aGUgcmVzdCBleHBs b3JhdG9yeS4=">
+<p>You run the same t-test for five outcomes and see five p-values. What is a sound way to report them?</p>
+<ul>
+<li>Report the smallest p-value as the finding</li>
+<li>Adjust for five tests, or say exploratory</li>
+<li>Report only the ones that are below 0.05</li>
+<li>Run each test again until it is significant</li>
+</ul>
+</div>
+<div class="quiz-q" data-qid="i5" data-type="fill" data-hashes="z0xmgb.4ru1gu,6wl7uh.enb45p" data-show="NTA=" data-explain="VHdvIG9mIHRoZSBmb3VyIHZhbHVlcyAoMTAgYW5kIDIwKSBhcmUgYXQgb3IgYWJvdmUgMTA6 IDIgLyA0ID0gNTAlLiBUZXN0IGEgZnVuY3Rpb24gb24gYSBjYXNlIHdoZXJlIHlvdSBrbm93 IHRoZSBhbnN3ZXIu">
+<p>pct_above(c(1, 5, 10, 20), 10) returns the percentage of values at or above 10. What does it return? (a number)</p>
+</div>
+<p><strong>Score:</strong> <span class="quiz-score"></span></p>
+</section>
+<section id="practice-lab" class="level2">
+<h2 class="anchored" data-anchor-id="practice-lab">Practice lab</h2>
+<p><strong>Lab 8 · Loop Labyrinth</strong> (about 35 minutes): <code>across()</code>, a <code>for</code> loop, <code>sapply()</code>, <code>map_dfr()</code> for one test per outcome (with a multiple-testing adjustment), and your own function. Download <a href="../moderate-labs/labs/lab8_loop_labyrinth.R">lab8_loop_labyrinth.R</a> and <a href="../data/ncd_survey.csv">ncd_survey.csv</a>, put the file in the <code>data/</code> folder of an RStudio project and replace each <code>___</code>. The Region 2 world <em>Loop Labyrinth</em> in the game practises the same skills.</p>
 
 
+</section>
 
 </main> <!-- /main -->
+<link rel="stylesheet" href="../assets/quiz.css">
+<script src="../assets/quiz.js"></script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";

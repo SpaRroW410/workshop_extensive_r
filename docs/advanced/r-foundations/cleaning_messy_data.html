@@ -144,6 +144,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="dropdown-text">Data Wrangling (Tidyverse)</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../r-foundations/data-wrangling-2.html">
+ <span class="dropdown-text">Data Wrangling 2 (Moderate)</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../r-foundations/merging_dataset.html">
  <span class="dropdown-text">Merging Datasets</span></a>
   </li>  
@@ -388,8 +392,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#check-yourself" id="toc-check-yourself" class="nav-link active" data-scroll-target="#check-yourself">Check yourself</a></li>
+  <li><a href="#practice-lab" id="toc-practice-lab" class="nav-link" data-scroll-target="#practice-lab">Practice lab</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -602,7 +613,7 @@ $ `Visit date` &lt;chr&gt; "2025-01-19", "18/02/2025", "08/01/2025", "06/06/2025
 <h2 class="anchored" data-anchor-id="the-cleaning-log">6. The cleaning log</h2>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">step =</span> <span class="fu">c</span>(<span class="st">"rows in raw file"</span>, <span class="st">"after removing exact duplicates"</span>, <span class="st">"age placeholders set to NA"</span>, <span class="st">"impossible SBP set to NA"</span>),</span>
-<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>       <span class="at">n =</span> <span class="fu">c</span>(<span class="fu">nrow</span>(raw), <span class="fu">nrow</span>(<span class="fu">distinct</span>(raw)), <span class="fu">sum</span>(raw<span class="sc">$</span><span class="st">`</span><span class="at">Age (yrs)</span><span class="st">`</span> <span class="sc">==</span> <span class="st">"999"</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="fu">sum</span>(d<span class="sc">$</span>sbp <span class="sc">&lt;</span> <span class="dv">60</span> <span class="sc">|</span> d<span class="sc">$</span>sbp <span class="sc">&gt;</span> <span class="dv">300</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>       <span class="at">n =</span> <span class="fu">c</span>(<span class="fu">nrow</span>(raw), <span class="fu">nrow</span>(<span class="fu">distinct</span>(raw)), <span class="fu">sum</span>(raw<span class="sc">$</span><span class="st">`</span><span class="at">Age (yrs)</span><span class="st">`</span> <span class="sc">==</span> <span class="st">"999"</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="fu">sum</span>(raw<span class="sc">$</span>SBP <span class="sc">&lt;</span> <span class="dv">60</span> <span class="sc">|</span> raw<span class="sc">$</span>SBP <span class="sc">&gt;</span> <span class="dv">300</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 4 × 2
   step                                n
@@ -610,10 +621,10 @@ $ `Visit date` &lt;chr&gt; "2025-01-19", "18/02/2025", "08/01/2025", "06/06/2025
 1 rows in raw file                  313
 2 after removing exact duplicates   303
 3 age placeholders set to NA          4
-4 impossible SBP set to NA            0</code></pre>
+4 impossible SBP set to NA            6</code></pre>
 </div>
 </div>
-<p>Report this in the methods: it lets a reader see what was done, and lets you repeat it when a corrected file arrives.</p>
+<p>Count the impossible values in the <strong>raw</strong> data (counting after the fix would always give 0). Report this in the methods: it lets a reader see what was done, and lets you repeat it when a corrected file arrives.</p>
 </section>
 <section id="checklist" class="level2">
 <h2 class="anchored" data-anchor-id="checklist">Checklist</h2>
@@ -665,10 +676,59 @@ $ `Visit date` &lt;chr&gt; "2025-01-19", "18/02/2025", "08/01/2025", "06/06/2025
 </table>
 </section>
 </div>
+<section id="check-yourself" class="level2">
+<h2 class="anchored" data-anchor-id="check-yourself">Check yourself</h2>
+<div class="quiz-q" data-qid="c1" data-type="mcq" data-hash="1ecqei.velbse" data-show="SW5zcGVjdCBpdCB3aXRoIGdsaW1wc2UoKSBhbmQgY291bnQoKQ==" data-explain="TG9vayBmaXJzdCwgY2hhbmdlIHNlY29uZCwga2VlcCB0aGUgcmF3IGZpbGUuIEluc3BlY3Qg ZXZlcnkgY29sdW1uLCB0aGVuIGNoYW5nZSBvbmUgcHJvYmxlbSBhdCBhIHRpbWUgYW5kIHJl LWNoZWNrIGFmdGVyIGVhY2ggY2hhbmdlLg==">
+<p>Before you change anything in a new messy file, what do you do first?</p>
+<ul>
+<li>Delete the rows that look wrong to you</li>
+<li>Inspect it with glimpse() and count()</li>
+<li>Fill every missing value with the mean</li>
+<li>Overwrite the raw file with a corrected copy</li>
+</ul>
+</div>
+<div class="quiz-q" data-qid="c2" data-type="mcq" data-hash="1ed3n6.velq9q" data-show="QW4gdW5tYXRjaGVkIGxhYmVsIHNob3dzIHVwIGFzIE5B" data-explain="Y2FzZV93aGVuKCkgcmV0dXJucyBOQSBmb3IgYSBsYWJlbCBubyBydWxlIG1hdGNoZWQsIHNv IGEgc3VycHJpc2UgaXMgdmlzaWJsZSB3aGVuIHlvdSBjb3VudCBhZ2Fpbi4gQSBjYXRjaC1h bGwgd291bGQgaGlkZSBpdCB1bmRlciBhIGd1ZXNzZWQgY2F0ZWdvcnku">
+<p>In case_when(), why leave out a catch-all line such as TRUE ~ “Other” when recoding labels?</p>
+<ul>
+<li>An unmatched label shows up as NA</li>
+<li>case_when() cannot be used with a catch-all line</li>
+<li>The catch-all would delete every unmatched row</li>
+<li>R would sort the labels in alphabetical order</li>
+</ul>
+</div>
+<div class="quiz-q" data-qid="c3" data-type="mcq" data-hash="1edgvx.vem4r5" data-show="cGFyc2VfbnVtYmVyKCksIHdoaWNoIGRyb3BzIHRoZSB1bml0" data-explain="cGFyc2VfbnVtYmVyKCkgcmVhZHMgdGhlIG51bWJlciBhbmQgZHJvcHMgdGhlIHVuaXQuIGFz Lm51bWVyaWMoIjcuMiBnIikgZ2l2ZXMgTkEuIENoZWNrIHdoYXQgdHVybmVkIGludG8gTkEg YmVmb3JlIGFjY2VwdGluZyB0aGUgY29udmVyc2lvbi4=">
+<p>The column holds entries such as “7.2 g” and “9.1”. Which call reads the numbers?</p>
+<ul>
+<li>as.numeric(), which ignores the letters</li>
+<li>round(), which removes the letters</li>
+<li>parse_number(), which drops the unit</li>
+<li>factor(), which reads the numbers</li>
+</ul>
+</div>
+<div class="quiz-q" data-qid="c4" data-type="mcq" data-hash="1edu4l.vemj8h" data-show="Q2hlY2sgdGhlIHNvdXJjZSBmb3JtcyBiZWZvcmUgZGVjaWRpbmc=" data-explain="RXhhY3QgY29waWVzIGFyZSBzYWZlIHRvIHJlbW92ZS4gVGhlIHNhbWUgSUQgd2l0aCBkaWZm ZXJlbnQgdmFsdWVzIG1heSBiZSBhIHJlcGVhdCB2aXNpdCwgYSByZS1lbnRyeSBvciBhIHdy b25nIElEOiBpbnZlc3RpZ2F0ZSwgZG8gbm90IGRyb3Agb25lIGJsaW5kbHku">
+<p>After distinct(), two rows still have the same patient ID but different values. What should you do?</p>
+<ul>
+<li>Keep the first row and drop the other</li>
+<li>Check the source forms before deciding</li>
+<li>Average the two rows into a single row</li>
+<li>Drop both rows to be on the safe side</li>
+</ul>
+</div>
+<div class="quiz-q" data-qid="c5" data-type="fill" data-hashes="5swuox.5bzc0t" data-show="TkE=" data-explain="U2V0IHBsYWNlaG9sZGVycyBhbmQgaW1wb3NzaWJsZSB2YWx1ZXMgdG8gTkE6IHRoZSByb3cg a2VlcHMgaXRzIG90aGVyIHZhbHVlcyBhbmQgZXZlcnkgYW5hbHlzaXMgdHJlYXRzIHRoZSBh Z2UgYXMgdW5rbm93bi4gUmVwb3J0IGhvdyBtYW55IHlvdSBjaGFuZ2VkLg==">
+<p>An age of 999 means “unknown” in the codebook. You set it to ____ rather than deleting the row. (two letters)</p>
+</div>
+<p><strong>Score:</strong> <span class="quiz-score"></span></p>
+</section>
+<section id="practice-lab" class="level2">
+<h2 class="anchored" data-anchor-id="practice-lab">Practice lab</h2>
+<p><strong>Lab 7 · Messy Data Dungeon</strong> (about 35 minutes): look first, standardise labels, fix types and dates, set placeholders to <code>NA</code>, deal with duplicates and write the cleaning log. Download <a href="../moderate-labs/labs/lab7_messy_data.R">lab7_messy_data.R</a> and <a href="../data/ncd_messy.csv">ncd_messy.csv</a>, put the file in the <code>data/</code> folder of an RStudio project and replace each <code>___</code>. The Region 2 world <em>Messy Data Dungeon</em> in the game practises the same skills.</p>
 
 
+</section>
 
 </main> <!-- /main -->
+<link rel="stylesheet" href="../assets/quiz.css">
+<script src="../assets/quiz.js"></script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";

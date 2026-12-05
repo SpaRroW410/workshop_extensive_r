@@ -1,3 +1,48 @@
+# Notes — U2: Moderate track to standard (2026-12-05)
+
+Branch `claude/u2-moderate`. Plan: `MODULES_PLAN.md` phase U2. Nothing needed a decision; the choices I made are listed below with reasons.
+
+## ✅ Finished (committed and pushed)
+
+| # | Session | Page | Lab (facilitator answers from real output) |
+|---|---|---|---|
+| 6 | Data Wrangling 2 (new page) | `data-wrangling-2` | Lab 6: dates, intervals, `fct_infreq`, relocate/rename, `pivot_longer`, join with audit |
+| 7 | Messy Data Dungeon | Cleaning Messy Data | Lab 7: look first, labels, types, dates, placeholders, duplicates, cleaning log |
+| 8 | Loop Labyrinth | Iteration | Lab 8: `across`, `for`, `sapply`, `map_dfr`, your own function, Holm adjustment |
+| 9 | Explore by Picture | Matching Data to Plots | Lab 9: histogram, box, overplotting, facets, the pattern of missing data |
+| 10 | Table 1 Forge | gtsummary Tables | Lab 10: Table 1, by group, matching test to summary, differences with CIs |
+| 11 | Tests in Context | Data Analysis | Lab 11: GOF, chi-square, Fisher, McNemar, t-test with normality check, Holm |
+
+Each page has a 5-question quiz (scores sync to the account). Plus the **Moderate cheat sheet** (2 A4 pages) and the split of the 2,266-line Data Wrangling deck.
+
+## Decisions and why
+
+- **Split point**: after "summarise by group" (I added that slide in U1). Part 1 keeps import, explore, clean, the five verbs; Part 2 takes dates, factors, relocate/rename, pivoting, joins, troubleshooting. Part 2 has its own setup (it re-reads the same file), so each page runs alone.
+- **Basic loses Part 2's slides** (dates, pivots, joins, factors): they are Moderate content now; the Basic *Merging Datasets* page still covers joins. Part 2 is listed in the Moderate, game and Advanced menus only (not Basic, Regression, GIS, Statistics).
+- **Session 9 sits on *Matching Data to Plots*** (a short deck with no code) rather than the 1,741-line *Best Practices* deck: no risk of re-running 50 chunks, and the decision tree is what the quiz asks about.
+- **Session 11 sits on *Data Analysis*** (Moderate-only), not *Test Selection Guide* (shared with Basic).
+- **Lab files and their datasets are published per track** (every track that shows a Moderate page), not globally, so they do not appear in the free Basic site. I caught `ncd_messy.csv` still in Basic from U1 and moved it.
+- Cheat sheet in the **Moderate** menu only (paywall test).
+
+## ⚠️ Found, fixed, and open
+
+- **Bug in an existing page**: *Cleaning Messy Data* counted impossible SBP values *after* cleaning them, so its log always said 0 (true: 6). Fixed in the page and the lab.
+- **Stale numbers I had guessed** in my first drafts of Labs 8 and 10 (means, default summary) were replaced by the real output before committing: always read the printed results.
+- Open: the 4 SBP/DBP swaps and 1 weight typo in `prac_modded.xlsx` (planted for the Statistical Analysis track) touch Lab 11's SBP/DBP rows slightly; the answer notes say so.
+- Open: no learner has used these labs yet (U4), and nobody has reviewed the statistics (U3).
+
+## Checks
+
+Quiz browser test 7/7 on the Moderate pages; all labs' solutions run; both cheat sheets 2 pages; quiz lint 0 hard failures; cloud unit tests 50, site e2e 11/11, sync e2e 10/10, custom decks 13/13.
+
+## ☕ Start here (10 minutes)
+
+1. Open `docs/moderate/r-foundations/data-wrangling-2.html` (slides), answer the quiz at the end.
+2. Open `moderate-labs/solutions/lab7_messy_data_solution.R` and read the `#%` lines.
+3. Open `docs/moderate/r-foundations/moderate-cheatsheet.html`, print preview: two pages.
+
+---
+
 # Night notes — U1: Basic track to standard (2026-11-30)
 
 Branch `claude/eager-newton-ai0u3z` (restarted from `main` after PR #9). Plan: `MODULES_PLAN.md` phase U1 (decided 2026-11-20: "next phase starts from Basic").

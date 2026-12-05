@@ -147,6 +147,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="dropdown-text">Data Wrangling (Tidyverse)</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../r-foundations/data-wrangling-2.html">
+ <span class="dropdown-text">Data Wrangling 2 (Moderate)</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../r-foundations/merging_dataset.html">
  <span class="dropdown-text">Merging Datasets</span></a>
   </li>  
@@ -417,6 +421,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#a-shorter-alternative-sapply" id="toc-a-shorter-alternative-sapply" class="nav-link" data-scroll-target="#a-shorter-alternative-sapply">A shorter alternative: <code>sapply()</code></a></li>
   </ul></li>
   </ul></li>
+  <li><a href="#check-yourself" id="toc-check-yourself" class="nav-link" data-scroll-target="#check-yourself">Check yourself</a></li>
+  <li><a href="#practice-lab" id="toc-practice-lab" class="nav-link" data-scroll-target="#practice-lab">Practice lab</a></li>
   </ul>
 </nav>
     </div>
@@ -714,10 +720,59 @@ Summary of dbp_in_mm_hg :
 </div>
 </section>
 </div>
+<section id="check-yourself" class="level2">
+<h2 class="anchored" data-anchor-id="check-yourself">Check yourself</h2>
+<div class="quiz-q" data-qid="a1" data-type="mcq" data-hash="1bod4l.vbj3nh" data-show="RmlzaGVyJ3MgZXhhY3QgdGVzdA==" data-explain="V2hlbiBhbnkgZXhwZWN0ZWQgY291bnQgaW4gYSAyIHggMiB0YWJsZSBpcyBiZWxvdyA1LCBj aGktc3F1YXJlIGlzIHVucmVsaWFibGU6IHVzZSBGaXNoZXIncyBleGFjdCB0ZXN0LiBUaGUg RVhQRUNURUQgY291bnRzIGRlY2lkZSwgbm90IHRoZSBvYnNlcnZlZCBvbmVzLg==">
+<p>In a 2 x 2 table one expected count is 2.6. Which test do you use?</p>
+<ul>
+<li>Chi-square without the correction</li>
+<li>McNemar, as the table is 2 x 2</li>
+<li>Fisher’s exact test</li>
+<li>A paired t-test on the counts</li>
+</ul>
+</div>
+<div class="quiz-q" data-qid="a2" data-type="mcq" data-hash="1boqd9.vbji4t" data-show="TWNOZW1hciB0ZXN0IG9uIHRob3NlIHdobyBjaGFuZ2Vk" data-explain="U2FtZSBwZW9wbGUsIHBhaXJlZCB5ZXMvbm8gYW5zd2VyczogTWNOZW1hci4gSXQgdXNlcyB0 aGUgYWR1bHRzIHdobyBjaGFuZ2VkICh5ZXMgdG8gbm8sIG5vIHRvIHllcyk7IHRoZSBvbmVz IHdobyBkaWQgbm90IGNoYW5nZSBjYXJyeSBubyBpbmZvcm1hdGlvbiBhYm91dCBjaGFuZ2Uu ">
+<p>The same 631 adults reported foot pain before and after a programme. Which test compares the two?</p>
+<ul>
+<li>Chi-square test of the two columns</li>
+<li>McNemar test on those who changed</li>
+<li>Fisher’s test for a 2 x 2 table</li>
+<li>A two-sample t-test on both columns</li>
+</ul>
+</div>
+<div class="quiz-q" data-qid="a3" data-type="mcq" data-hash="1bp3ly.vbjwm6" data-show="VGhlIHQtdGVzdCBpcyBzdGlsbCByZWFzb25hYmxlIGhlcmU=" data-explain="TGFyZ2Ugc2FtcGxlcyBmbGFnIHRyaXZpYWwgZGVwYXJ0dXJlcyBmcm9tIG5vcm1hbGl0eS4g V2l0aCBtaWxkIHNrZXcgYW5kIGEgZmFpciBncm91cCBzaXplIGEgKFdlbGNoKSB0LXRlc3Qg aXMgc291bmQuIERlY2lkZSBmcm9tIHRoZSBwbG90LCB0aGUgc2tld25lc3MgYW5kIHRoZSBz YW1wbGUgc2l6ZS4=">
+<p>With 631 adults, Shapiro-Wilk is significant for age although the histogram is only mildly skewed. What follows?</p>
+<ul>
+<li>A rank test is the only valid option</li>
+<li>The t-test is still reasonable here</li>
+<li>The adults with extreme ages must go</li>
+<li>Age cannot be analysed in this study</li>
+</ul>
+</div>
+<div class="quiz-q" data-qid="a4" data-type="mcq" data-hash="1bpgun.vbkb3j" data-show="QWRqdXN0IGZvciBmb3VyIHRlc3RzLCBvciBjYWxsIGl0IGV4cGxvcmF0b3J5" data-explain="U2V2ZXJhbCB0ZXN0cyBtZWFuIHNldmVyYWwgY2hhbmNlcyBvZiBhIGZhbHNlIHBvc2l0aXZl LiBBZGp1c3QgYSBwbGFubmVkIGZhbWlseSAoSG9sbSwgQm9uZmVycm9uaSkgYW5kIGRlY2lk ZSB0aGUgcHJpbWFyeSBjb21wYXJpc29uIGluIGFkdmFuY2U7IG90aGVyd2lzZSBzYXkgdGhl IHJlc3VsdHMgYXJlIGV4cGxvcmF0b3J5Lg==">
+<p>You ran four t-tests and one is just under 0.05. What do you do before claiming a finding?</p>
+<ul>
+<li>Report that one alone and drop the other three</li>
+<li>Adjust for four tests, or call it exploratory</li>
+<li>Run the four tests again on a different sample</li>
+<li>Lower the cut-off to 0.10 for all of the tests</li>
+</ul>
+</div>
+<div class="quiz-q" data-qid="a5" data-type="fill" data-hashes="7itl1d.hdyuil" data-show="YWJvdmU=" data-explain="VGhlIHR3byBwZXJjZW50YWdlcyBhcmUgYWxtb3N0IGlkZW50aWNhbCwgc28gdGhlcmUgaXMg bm8gZXZpZGVuY2Ugb2YgYSBkaWZmZXJlbmNlIChwID0gMC45MCkuIFRoZSA5NSUgQ0kgZm9y IHRoZSBkaWZmZXJlbmNlLCBhYm91dCAtMy42IHRvIDMuMiBwb2ludHMsIHNob3dzIGhvdyBs YXJnZSBhIGRpZmZlcmVuY2UgcmVtYWlucyBwb3NzaWJsZS4=">
+<p>14 of 335 women and 13 of 296 men report diabetes (4.2% and 4.4%). The difference in percentage points, women minus men, is about -0.2. Is the chi-square p-value above or below 0.05? (one word: above or below)</p>
+</div>
+<p><strong>Score:</strong> <span class="quiz-score"></span></p>
+</section>
+<section id="practice-lab" class="level2">
+<h2 class="anchored" data-anchor-id="practice-lab">Practice lab</h2>
+<p><strong>Lab 11 · Tests in Context</strong> (about 40 minutes): a proportion against a benchmark, chi-square with expected counts, Fisher’s test, McNemar for paired answers, a t-test with a normality check, and a Holm adjustment for several tests. Download <a href="../moderate-labs/labs/lab11_tests_in_context.R">lab11_tests_in_context.R</a> and <a href="../data/prac_modded.xlsx">prac_modded.xlsx</a>, put the file in the <code>data/</code> folder of an RStudio project and replace each <code>___</code>. The Region 2 world <em>Tests in Context</em> in the game practises the same skills.</p>
 
 
+</section>
 
 </main> <!-- /main -->
+<link rel="stylesheet" href="../assets/quiz.css">
+<script src="../assets/quiz.js"></script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";

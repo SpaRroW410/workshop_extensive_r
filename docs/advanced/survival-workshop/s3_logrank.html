@@ -3281,7 +3281,8 @@ border: 1px solid #b9c4ce; background: #fff; color: #1b2631; }
     document.querySelectorAll('.st-status').forEach((s) => { s.textContent = msg; s.hidden = !msg; });
   }
   async function webRBase() {
-    if (online) { try { const r = await fetch('/webr/webr.mjs', { method: 'HEAD' }); if (r.ok) return '/webr/'; } catch (e) { /* not self-hosted */ } }
+    // Self-hosted only if the file really is JavaScript: a host without it may answer 200 with the home page.
+    if (online) { try { const r = await fetch('/webr/webr.mjs', { method: 'HEAD' }); if (r.ok && /javascript/.test(r.headers.get('content-type') || '')) return '/webr/'; } catch (e) { /* not self-hosted */ } }
     return WEBR_CDN;
   }
   let starting = null;
@@ -3290,8 +3291,11 @@ border: 1px solid #b9c4ce; background: #fff; color: #1b2631; }
     starting = (async () => {
       const base = await webRBase();
       setStatus('Starting R in your browser (about 20 MB the first time)…');
-      const { WebR, ChannelType } = await import(base + 'webr.mjs');
-      const webR = new WebR({ baseUrl: base, channelType: ChannelType.PostMessage });
+      let used = base, mod;
+      try { mod = await import(base + 'webr.mjs'); }
+      catch (e) { if (base === WEBR_CDN) throw e; used = WEBR_CDN; mod = await import(WEBR_CDN + 'webr.mjs'); }   // our copy missing or broken: use webR's server
+      const { WebR, ChannelType } = mod;
+      const webR = new WebR({ baseUrl: used, channelType: ChannelType.PostMessage });
       await webR.init();
       ST.R.webR = webR;
       setStatus('');

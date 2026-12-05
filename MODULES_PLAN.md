@@ -93,3 +93,10 @@ Labs live in `basic-labs/` (`solutions/` are the source; `Rscript basic-labs/bui
 Content gaps found and filled while writing (the game only tests what the pages teach): *Introduction to R* gained "read a data file and look at it";
 *Data Wrangling* gained `group_by()` + `summarise()`; *Grammar of Graphics* gained a worked example and a which-plot table.
 Quiz lint now covers these pages in CI; the lint also had been silently skipping pages whose quiz chunk loaded the helper itself: those pages load it in a hidden chunk now.
+
+**U2 built 2026-12-05** (same branch family): six Moderate sessions with a 5-question quiz and a lab each, plus a Moderate cheat sheet
+(`r-foundations/moderate-cheatsheet.qmd`, two A4 pages, Moderate menu only). Labs 6 to 11 are in `moderate-labs/`. Mapping: Session 6 = *Data Wrangling 2*
+(new page: the second half of the old Data Wrangling deck, i.e. dates, factors, relocate/rename, pivoting, joins; Moderate, game and Advanced menus only);
+7 Messy Data Dungeon = *Cleaning Messy Data*; 8 Loop Labyrinth = *Iteration*; 9 Explore by Picture = *Matching Data to Plots*;
+10 Table 1 Forge = *gtsummary Tables*; 11 Tests in Context = *Data Analysis*. *Data Wrangling* (Session 2) now ends after "summarise by group", with its quiz and lab 2.
+Bug found and fixed on the way: the cleaning log on *Cleaning Messy Data* counted impossible values after cleaning them (always 0; true count 6).
